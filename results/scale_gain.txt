@@ -4,7 +4,7 @@ Chicago                   7.39        20.97           8.51      2   2.050   1.82
 DC clusters               3.42         9.69           3.94      2   3.325   3.181    4.32 [ 3.05,  5.76]
 NYC                       2.14         6.07           6.07      1   7.600   7.450    1.96 [ 1.72,  2.22]
 Austin                    1.07         3.02           3.02      1   0.122   0.121    0.57 [ 0.49,  0.66]
-SF zip-code areas         4.70         2.20           2.20      1   3.589   3.443    4.06 [ 3.39,  4.82]
+SF ZIP-code areas         4.70         2.20           2.20      1   3.589   3.443    4.06 [ 3.39,  4.82]
 DC                        0.52         1.47           1.47      1   0.868   0.856    1.47 [ 1.29,  1.67]
 SF                        0.35         0.16              -      0   N = M by construction (no helper finer than the target): gain 0, not applicable
 Spearman rank correlation, gain vs finest-helper ratio: rho = +0.71, exact two-sided permutation p = 0.14 (n = 6 cases; not a test of a law)

@@ -1,0 +1,406 @@
+\documentclass[preprint,12pt,authoryear]{elsarticle}
+
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit}
+\usepackage{siunitx}
+\usepackage{microtype}
+\emergencystretch=1.5em
+\sisetup{group-separator={,},group-minimum-digits=4}
+
+\journal{Journal of Transport Geography}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{How zoning shapes the zero-shot transfer of taxi demand estimates across cities}
+
+\author{Milad Ghalejughi\corref{cor1}}
+\ead{milad.ghalejughi@spi.nsw.edu.au}
+\cortext[cor1]{Corresponding author. ORCID: \href{https://orcid.org/0009-0004-7844-9198}{0009-0004-7844-9198}}
+
+\affiliation{organization={Sydney Polytechnic Institute},
+            city={Sydney},
+            postcode={2000},
+            state={NSW},
+            country={Australia}}
+
+\begin{abstract}
+Taxi demand estimates are often needed for cities without trip records, and they must be reported in the zones that each city uses. This study examines how zoning shapes zero-shot estimates that are transferred from other cities without any taxi data of the target city. Learned spatial allocators trained on helper cities were the most accurate allocations in the two development cities, with a mean absolute error of 1.83 trips per region and 30-minute slot in Chicago, whereas allocations proportional to additive public counts were more accurate in San Francisco and Washington, DC, increasingly so when the same trips were reported in coarser zones. Additive allocations are aggregation-consistent, since the share of a union of zones equals the sum of its parts, whereas learned allocators that score zones from averaged features need not be, and the change in error between predicting coarse zones directly and summing predictions for fine units is bounded by an inconsistency that needs no target data. In nested re-zonings of the same trips, summing tract predictions reduced the share error of a gradient-boosting allocator by 3.7\% to 26.4\% at the two coarsest levels, and on held-out partitions of Austin by 12.5\% to 29.4\%. Re-aggregating finer helper cities to the zone size of the target improved the neural allocator at all six targets where it applies. Learned allocators should therefore be applied at fine units and checked against count rules before they are used for coarse zones.
+\end{abstract}
+
+\begin{keyword}
+Taxi demand estimation \sep Zero-shot transfer \sep Cross-city transfer \sep Modifiable areal unit problem \sep Aggregation consistency \sep Dasymetric mapping
+\end{keyword}
+
+\end{frontmatter}
+
+%% ============================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Short-term taxi demand prediction supports fleet dispatching, pricing and regulation, and most data-driven models for this task are trained on long demand histories of the same city and the same regions \citep{cao2022bdstn,li2023gptst}. Such models cannot be applied when demand records do not exist, which is the case before a service is launched, when a regulator has no access to operator data, or when records are withheld for privacy reasons. In these situations, the practical need is not a short-term forecast but an estimate of the expected pattern of demand over space and time, for example for market entry, initial fleet sizing or the planning of taxi stands.
+
+Recent spatio-temporal foundation models report zero-shot performance on cities that were excluded from pre-training \citep{li2024opencity,li2024urbangpt}, but they still receive the recent demand of the target city as an input. \citet{chi2026zeroshot} formulated target-data-free cross-city demand prediction for ride-hailing, in which a city-level total is predicted first and then allocated over space and time. The present study adopts this setting for taxi demand and examines a problem that is central to transport geography: helper and target cities report demand in zones of very different sizes. In the data used here, the median region area ranges from 0.35\,km$^2$ for the census tracts of San Francisco to 7.39\,km$^2$ for the community areas of Chicago, an instance of the modifiable areal unit problem \citep{openshaw1984maup}.
+
+The starting point is an observation. Learned spatial allocators trained on helper cities, a neural network and a gradient-boosting model, are the most accurate target-data-free allocations in the two cities used for their development, but at four further targets, the census tracts of San Francisco and Washington, DC and coarser official zones of the same trips, allocations proportional to public counts, such as the number of food places or of jobs and residents, are more accurate, and their advantage grows when the same trips are reported in coarser zones. This study explains the observation with the aggregation consistency of the allocation. Its contributions are as follows.
+\begin{itemize}
+\item \textbf{A formal link between zoning and transfer error.} An allocation is aggregation-consistent if the predicted share of a union of regions equals the sum of the predicted shares of its parts. Allocations proportional to additive public counts have this property, whereas learned allocators that score a region from its averaged features need not have it, and the change in error between direct prediction on coarse regions and prediction on fine units is bounded by an inconsistency that can be computed without target data (Propositions~1 and~2).
+\item \textbf{A controlled re-zoning experiment.} The same trips of San Francisco and Washington, DC are evaluated in nested partitions at four resolutions and five random boundary families, so that the resolution changes while the city, the trips and the trained models stay fixed, and merged partitions of a ride-hailing dataset from Austin serve as a held-out test.
+\item \textbf{Aggregation-consistent and scale-matched allocation.} Predicting at fine units and summing, a mixture of additive rules learned on the helper cities and a hybrid of this mixture with the neural allocator are compared with the learned allocators, and helper cities with finer regions are re-aggregated to the zone size of the target before training.
+\end{itemize}
+The claims are diagnostic. The study shows when learned allocators lose ground to count rules and how part of this loss can be removed, but it does not claim an allocator that is more accurate everywhere.
+
+Section~\ref{sec:related} reviews related work, Section~\ref{sec:problem} defines the task, Section~\ref{sec:method} presents the method and the analysis of aggregation consistency, Section~\ref{sec:setup} describes the data and the protocol, Section~\ref{sec:results} reports the results, and Sections~\ref{sec:discussion} and~\ref{sec:conclusion} discuss and conclude. Supplementary material reports the component ablation, the control experiments of scale matching and further comparisons.
+
+%% ============================================================================
+\section{Related work}
+\label{sec:related}
+
+Deep spatio-temporal models predict region-level demand from the recent demand of the same city, for example BDSTN \citep{cao2022bdstn} and GPT-ST \citep{li2023gptst}. Foundation models pre-trained on many datasets \citep{zhang2024ufmsurvey}, such as UniST \citep{yuan2024unist}, UrbanGPT \citep{li2024urbangpt}, OpenCity \citep{li2024opencity} and UrbanDiT \citep{yuan2025urbandit}, are evaluated on cities or regions excluded from pre-training, but they read recent observations of the target, as do general time-series foundation models such as TimesFM \citep{das2024timesfm}, Moirai \citep{woo2024moirai} and Chronos \citep{ansari2024chronos}, and language-model approaches for taxi demand \citep{shao2025stllmdf}.
+
+Cross-city transfer methods also need some target data. RegionTrans \citep{wang2018regiontrans} matches regions across cities, CrossTReS \citep{jin2022crosstres} re-weights source regions before fine-tuning on the target, the traffic pattern bank of \citet{liu2023tpb} transfers patterns to a city with few observations, and CROSS-Net \citep{ozeki2026crossnet} predicts taxi demand in unobserved regions from the last six slots of the target region. Invariant learning has been applied to spatio-temporal graphs \citep{mo2025diffirm}, and few-shot transfer has been used for traffic-simulation surrogates \citep{natterer2026surrogates}. For taxi demand in Washington, DC, transfer from New York City or Chicago has used one to seven days of target data \citep{chen2023sfmgtl}, ride-hailing demand in Austin has been predicted from the last six hours of demand \citep{hou2019tnc,bansal2021ridehailing}, and recent models train on 1\% of the target data \citep{chen2026trrllm} or fine-tune fewer than 6.5\% of their parameters on the new city \citep{jiang2026transfm}. The closest work is that of \citet{chi2026zeroshot}, a two-stage, target-data-free framework in which a regression on city indicators predicts the city-level demand and a neural network allocates it over space and time from point-of-interest activity patterns.
+
+The spatial-scale mismatch addressed here is a classical problem in geography. The modifiable areal unit problem \citep{openshaw1984maup} describes how statistical relationships change with the size and shape of areal units, the change-of-support problem concerns inference across incompatible partitions \citep{gotway2002incompatible}, and pycnophylactic interpolation converts data between incompatible boundaries \citep{tobler1979pycno}. In transportation planning, the spatial transferability of travel-demand models across cities and zoning systems has long been studied \citep{sikder2013transferability}. Dasymetric mapping redistributes the counts of coarse units in proportion to ancillary layers \citep{mennis2003dasymetric}, and deep models have been trained to predict fine population maps whose sums match coarse census counts \citep{metzger2022pomelo}. These methods redistribute counts within regions whose totals are known, whereas here no count of the target city is known at any scale. The property that links them to the present study is aggregation consistency: an allocation that is proportional to additive ancillary quantities, or that is computed on fine units and summed, gives the same answer for a union of units as for the sum of its parts. Whether this property matters for zero-shot cross-city transfer has not been examined. The present study adopts the target-data-free setting of \citet{chi2026zeroshot} and does not claim the setting as new; its contribution is the analysis of how the zoning of helper and target cities shapes the transferred allocation.
+
+%% ============================================================================
+\section{Problem definition and information setting}
+\label{sec:problem}
+
+Let $c$ index cities, $r \in \mathcal{R}_c$ the regions of city $c$ and $t$ the 30-minute slots of a year, and let $y_{c,r,t}$ denote the number of taxi pickups. For a target city $T$, the available inputs are its region polygons, static region features $\mathbf{x}_{T,r}$ derived from public maps and statistics, city-level public statistics and calendar features $\mathbf{k}_t$, while the helper cities $c \in \mathcal{H}$ provide $y_{c,r,t}$. The task is to predict $\hat y_{T,r,t}$ for every region and slot of a full year. The prediction is decomposed as
+\begin{equation}
+\hat{y}_{T,r,t} = \hat{N}_T \cdot \hat{\rho}_T(t) \cdot \hat{\pi}_{T,r,t},
+\qquad \sum_t \hat{\rho}_T(t) = 1, \quad \sum_{r} \hat{\pi}_{T,r,t} = 1,
+\label{eq:decomp}
+\end{equation}
+where $\hat N_T$ is the annual volume, or level, $\hat\rho_T$ the temporal profile, or rhythm, and $\hat\pi_{T,r,t}$ the spatial shares, or allocation.
+
+No function of the target demand enters training, feature scaling, early stopping, the city total or the input of the model; target demand is used only for evaluation, by a separate script, and the prediction step never opens the demand file of the target. The one exception is that the grid cells of the Austin target are chosen from the observed trips (Section~\ref{sec:data}). The public covariates were retrieved after the target years, so the task is the retrospective estimation of the demand pattern of a full year rather than a forecast issued before it.
+
+Design decisions were made while results on Chicago and New York City were inspected, so these are development targets. San Francisco and Washington, DC were then evaluated once with the frozen method. Their data had served as helper data during development, so they are held out in the target role only. For the aggregation study of Sections~\ref{sec:consistency} and~\ref{sec:rezoning}, all four taxi cities and the cells of Austin had been evaluated before and serve as development data, and only merged partitions of Austin that had not been scored before are held out.
+
+%% ============================================================================
+\section{Method}
+\label{sec:method}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=0.45cm, every node/.style={font=\footnotesize},
+  box/.style={draw=black!40, rounded corners, align=center, text width=13.4cm, inner sep=5pt, line width=0.6pt}]
+\node[box, fill=gray!12] (in) {\textbf{Inputs.} Helper cities provide taxi pickups per region and slot. The target city provides public data only,\\namely region polygons, OpenStreetMap features, LODES jobs and residents, ACS commuting, FAA enplanements and the calendar.};
+\node[box, fill=orange!18, below=of in] (lev) {\textbf{1. Level} $\hat N_T$ is the number of target transit commuters multiplied by the helper trips per transit commuter,\\with the predictor chosen by leave-one-city-out validation on the helper cities only.};
+\node[box, fill=teal!15, below=of lev] (rhy) {\textbf{2. Rhythm} $\hat\rho_T(t)$ is the helper day-of-week and slot profile multiplied by the month factor of same-year helpers.};
+\node[box, fill=blue!12, below=of rhy] (alloc) {\textbf{3. Allocation} $\hat\pi_{T,r,t}$: finer helpers are re-aggregated to the median region area of the target in 10 random partitions,\\a neural or an XGBoost allocator is trained for each partition, and the results are averaged over partitions and heads.};
+\node[box, fill=violet!12, below=of alloc] (out) {\textbf{Prediction} $\hat y_{T,r,t} = \hat N_T\,\hat\rho_T(t)\,\hat\pi_{T,r,t}$, where target taxi data are used only for scoring.};
+\draw[-{Stealth}] (in) -- (lev); \draw[-{Stealth}] (lev) -- (rhy); \draw[-{Stealth}] (rhy) -- (alloc); \draw[-{Stealth}] (alloc) -- (out);
+\end{tikzpicture}
+\caption{Overview of the zero-shot pipeline.}
+\label{fig:pipeline}
+\end{figure}
+
+Fig.~\ref{fig:pipeline} gives an overview of the method. The level and the rhythm are shared by all allocations compared in this study, which therefore differ only in the spatial shares.
+
+\subsection{Level and rhythm}
+\label{sec:level}
+
+For a public city-level variable $u$, the annual volume of the target is estimated with a ratio estimator pooled on the logarithmic scale over the level helpers $\mathcal{H}_\ell$, which comprise all taxi cities other than the target:
+\begin{equation}
+\hat{N}_T(u) = u_T \cdot \exp\!\Big(\frac{1}{|\mathcal{H}_\ell|}\sum_{c\in\mathcal{H}_\ell} \log \frac{N_c}{u_c}\Big).
+\label{eq:level}
+\end{equation}
+The candidate variables are the LODES counts of jobs and resident workers \citep{lodes} and the ACS five-year estimates for 2020 to 2024 of population, taxicab commuters, public-transportation commuters and households without a vehicle \citep{acs}. Each helper city is held out in turn and predicted from the others, and the variable with the lowest mean absolute relative error is selected, so the target is never involved. For all four taxi targets, the selected variable is the number of public-transportation commuters (Supplementary Section~S6). The rhythm is the average weekday-and-slot profile of the share helpers, multiplied by a month factor averaged over the share helpers that cover the same calendar year as the target, and rescaled to sum to $\hat N_T$.
+
+\subsection{Learned allocators}
+\label{sec:allocator}
+
+Sixteen map features are computed from OpenStreetMap \citep{osm} on a $40\times 50$ grid over each city: the log densities of eight point-of-interest groups (food, retail, office, transit, education, health, leisure and civic), the log distances to a geocoded downtown point, to the nearest transit stop and to the nearest water feature, the total point-of-interest density, the entropy of the point-of-interest mix and three indicators of missing distance sources. The region features are area-weighted averages of the grid features, complemented by the logarithm of the region area relative to the city median and a local contrast, the log busyness of a region, that is the sum of its eight point-of-interest densities, minus its mean over the six nearest regions, which gives 18 features. A 19th input is the logarithm of the FAA 2021 enplanements \citep{faa} of any large commercial airport \citep{ourairports} that lies inside both the region and the Census place boundary of the city, which assigns O'Hare and Midway in Chicago and JFK and LaGuardia in New York City. Features are standardised with the median and interquartile range pooled over the helper regions and clipped to the interval from $-8$ to $8$.
+
+For a slot $t$, all regions of a city are processed jointly as
+\begin{align}
+\mathbf{h}^{(0)}_{r} &= \phi\big([\mathbf{x}_r;\mathbf{k}_t]\big), \\
+\mathbf{h}^{(l+1)}_{r} &= \mathrm{LN}\Big(\mathbf{h}^{(l)}_{r} + \mathrm{GELU}\big(\mathbf{W}^{(l)}_s \mathbf{h}^{(l)}_{r} + \mathbf{W}^{(l)}_c \tfrac{1}{|\mathcal{R}|}\textstyle\sum_{r'} \mathbf{h}^{(l)}_{r'}\big)\Big), \quad l=0,1,\\
+z_{r,t} &= \psi\big(\mathbf{h}^{(2)}_{r}\big),
+\end{align}
+where $\phi$ and $\psi$ are two-layer perceptrons with a hidden size of 64, LN is layer normalisation, the mean over regions is a permutation-invariant pooling \citep{zaheer2017deepsets} that gives every region the context of the city, and $\mathbf{k}_t$ contains the sine and cosine of the slot, weekday and month and weekend, holiday and rush-hour indicators. Two output heads are used. Head eh adds an airport branch, $\hat\pi_{r,t} = (1-a)\,\mathrm{softmax}_r(z_{r,t}) + a\,\mathrm{softmax}_{r\in\mathcal{A}}(b\,g_r)$, where $g_r$ is the log-enplanement input, $\mathcal{A}$ the set of airport regions and $a=\sigma(\alpha)$ and $b$ are learned scalars; the branch is inactive in cities without airport regions. Head eo uses an area offset, $\hat\pi_{r,t} = \mathrm{softmax}_r(z_{r,t} + \log A_r)$ with the region area $A_r$, so that the network predicts a log demand density and region size scales demand with the same fixed coefficient of one in every city. Each head has about 27{,}000 parameters and is trained with the cross-entropy between observed and predicted shares on batches of 64 slots of a randomly drawn share helper, with AdamW \citep{loshchilov2019adamw}, a learning rate of $10^{-3}$, at most 25 epochs and early stopping on 15\% of held-out helper days. One run takes about three minutes on a laptop CPU. The neural allocation is the equal-weight average of the two heads, each averaged over ten runs.
+
+The second learned allocator is an XGBoost model \citep{chen2016xgboost} with the 18 map features and nine calendar features. It is trained on 800 random slots of each helper city, under a Tweedie loss, to predict the share of each region multiplied by the number of regions, with 400 trees of depth 6, a learning rate of 0.05 and row and column subsampling of 0.8, and its predictions are normalised to shares in each slot. It uses the same level, rhythm and helpers as the neural allocator, ten runs are averaged, and it does not use the airport input.
+
+\subsection{Scale-matched transfer}
+\label{sec:scale}
+
+Helper cities with finer regions than the target are re-aggregated before training. Let $\bar a_T$ be the median region area of the target, computed from its public polygons. Every share helper whose median region area is smaller than $\bar a_T$ is grouped into $K_c$ blocks by area-weighted $k$-means clustering of its region centroids, with $K_c$ chosen so that the median block area is closest to $\bar a_T$ on the logarithmic scale. The demand and the enplanements of a block are the sums over its regions, and its features are recomputed from the grid with the same area-weighted formula as for regions. Helpers whose regions are already larger than those of the target are used at their native scale, since regions are never split. Because $k$-means partitions depend on their initialisation, ten partitions are drawn for each helper, run $i$ is trained on partition $i$, and the ten predictions are averaged. For the Chicago target, for example, the 263 taxi zones of New York City become 101 blocks with a median area of 7.32\,km$^2$; all re-aggregations are listed in Supplementary Section~S2.
+
+\subsection{Aggregation consistency}
+\label{sec:consistency}
+
+The same trips can be reported in fine or in coarse regions. Let $\mathcal U$ be a set of fine units of the target, for example census tracts, and let a coarser zoning $\mathcal Z$ consist of zones that are unions of units, described by a membership matrix $\mathbf M\in\{0,1\}^{|\mathcal Z|\times|\mathcal U|}$ with one non-zero entry in each column. An allocator maps the public data of the regions of a zoning to shares $\hat{\boldsymbol\pi}(\mathcal Z)$ in every slot.
+
+\textbf{Definition.} An allocator is \emph{aggregation-consistent} if $\hat{\boldsymbol\pi}(\mathcal Z)=\mathbf M\,\hat{\boldsymbol\pi}(\mathcal U)$ for every zoning $\mathcal Z$ built from $\mathcal U$, that is, if the predicted share of a union of units equals the sum of the predicted shares of the units.
+
+\textbf{Proposition 1.} (a) Let $n_{r,k}$ be additive quantities of region $r$, such as point-of-interest counts, jobs, residents or area, so that $n_{z,k}=\sum_{u\in z}n_{u,k}$, and let $\hat\pi_{r,t}\propto\sum_k w_{k,t}\,n_{r,k}$ with non-negative weights that do not depend on the zoning. Then the allocator is aggregation-consistent. In particular, every mixture of additive shares, $\hat\pi_{r,t}=\sum_k \pi_{k,t}\,s_{r,k}$ with $s_{r,k}=n_{r,k}/\sum_{r'}n_{r',k}$, is aggregation-consistent, and so are allocations proportional to jobs or residents and the spatial allocation of \citet{chi2026zeroshot} in the form reimplemented here (Section~\ref{sec:baselines}), in which the heat of a region is the sum of its point-of-interest counts weighted by category activities that depend on time but not on the region or the zoning, provided that the total heat of the city is positive. (b) For an allocator $g$ applied to the units, the fine-then-sum allocator $\hat{\boldsymbol\pi}(\mathcal Z):=\mathbf M\,g(\mathcal U)$ is aggregation-consistent by construction. (c) For an allocator with positive scores $S_r$ and shares $\hat\pi_{r,t}=S_r/\sum_{r'}S_{r'}$, let $\delta_z=\log\big(\sum_{u\in z}S_u/S_z\big)$ be the log-ratio of the summed scores of the units of a zone to its direct score. The allocator is aggregation-consistent exactly when $\delta_z$ takes the same value in all zones of every zoning. A region-level allocator with $S_r=A_r\exp f(\bar{\mathbf x}_r,t)$, where $\bar{\mathbf x}_r=\sum_{u\in r}\omega_u\mathbf x_u$ are area-weighted mean features with $\omega_u=A_u/A_r$, need not satisfy this, since
+\begin{equation}
+\delta_z=\underbrace{\log\sum_{u\in z}\omega_u e^{f(\mathbf x_u)}-\sum_{u\in z}\omega_u f(\mathbf x_u)}_{\text{Jensen gap}\;\ge 0}
+\;+\;\underbrace{\sum_{u\in z}\omega_u f(\mathbf x_u)-f(\bar{\mathbf x}_z)}_{\text{feature non-linearity}} .
+\label{eq:jensen}
+\end{equation}
+For a fixed slot $t$, whose argument is omitted in Eq.~(\ref{eq:jensen}), the first term is zero exactly when the unit scores $f(\mathbf x_u,t)$ are equal within the zone, and the second is zero for every zone when $f(\cdot,t)$ is affine. The two terms can also cancel, for example for $f=\log(c+\mathbf w^\top\mathbf x)$ with a positive argument, for which the score is additive and part (a) applies, but a learned $f$ has no reason to make $\delta_z$ constant. The learned allocators of Section~\ref{sec:allocator} also use zoning-dependent inputs, namely the relative area and the local contrast, so that Eq.~(\ref{eq:jensen}) does not describe their discrepancy completely, whereas the definition of $\delta_z$ still applies.
+
+Part (a) follows because the weighted sums are additive and the normaliser is the same city total in both zonings. Part (b) is immediate. In part (c), the direct and the summed shares coincide exactly when $S_z$ is proportional to $\sum_{u\in z}S_u$ over the zones, and Eq.~(\ref{eq:jensen}) follows by adding and subtracting $\sum_u\omega_u f(\mathbf x_u)$ in $\log\big(\sum_u A_u e^{f(\mathbf x_u)}\big)-\log\big(A_z e^{f(\bar{\mathbf x}_z)}\big)$.
+
+\textbf{Proposition 2.} Let $\mathbf q$ be the observed shares of a slot on $\mathcal Z$, let $\mathbf p=\mathbf M\,g(\mathcal U)$ be the fine-then-sum shares and $\hat{\mathbf p}$ the shares of the same allocator applied directly to $\mathcal Z$, and let $\mathrm{TV}(\mathbf a,\mathbf b)=\tfrac12\sum_z|a_z-b_z|$. Then
+\begin{equation}
+\begin{gathered}
+\big|\mathrm{TV}(\mathbf q,\hat{\mathbf p})-\mathrm{TV}(\mathbf q,\mathbf p)\big|\;\le\;\mathrm{TV}(\mathbf p,\hat{\mathbf p})\;\le\;\sqrt{\tfrac12\,\mathrm{KL}(\mathbf p\,\|\,\hat{\mathbf p})},\\
+\mathrm{KL}(\mathbf p\,\|\,\hat{\mathbf p})=\log \mathrm E_{\mathbf p}\big[e^{-\delta}\big]+\mathrm E_{\mathbf p}[\delta]\approx\tfrac12\operatorname{Var}_{\mathbf p}(\delta),
+\end{gathered}
+\label{eq:bound}
+\end{equation}
+where $\delta_z$ is the log-discrepancy of Proposition~1(c), the expectations are over zones weighted by $\mathbf p$, and the approximation holds for small centred discrepancies. The first inequality is the triangle inequality and the second is Pinsker's inequality; the identity follows from $\hat p_z=p_z e^{-\delta_z}/\sum_{z'}p_{z'}e^{-\delta_{z'}}$. The bound holds slot by slot, and over many slots it holds for averages of the error and of the inconsistency that use the same slot weights.
+
+Proposition~2 links the zoning to the transfer error. The change in error when a learned allocator is applied directly to coarser zones, instead of to the units and then summed, is bounded by its inconsistency $\mathrm{TV}(\mathbf p,\hat{\mathbf p})$, which can be computed for every slot without any target demand. A discrepancy that is the same in all zones cancels in the normalisation, so that, to second order, only its spread matters, measured by its variance under $\mathbf p$. The bound does not say which of the two predictions is more accurate, because $\mathbf p$ is a model reference and not the true demand, so this is tested empirically in Section~\ref{sec:rezoning}.
+
+\subsection{Aggregation-consistent allocators}
+\label{sec:consalloc}
+
+\textbf{Fine-then-sum (FTS).} When the target has an official partition that is finer than the regions to be predicted, for example census tracts inside ZIP-code areas, the learned allocator is applied to the fine units and the shares are summed into the regions, as in Proposition~1(b). It needs no new training.
+
+\textbf{Mixture of additive rules (MAR).} Let $s_{r,k}$ be the share of region $r$ in the city total of component $k$, where the components are the counts of the eight point-of-interest groups, LODES jobs, residents, rail stations and area. The allocation is
+\begin{equation}
+\hat\pi_{r,t}=\sum_k \pi_{k,\tau(t)}\,s_{r,k},\qquad \pi_{k,\tau}\ge 0,\quad \sum_k\pi_{k,\tau}=1,
+\label{eq:mar}
+\end{equation}
+where $\tau(t)$ is one of 96 slot types, the 48 half-hours of a working day or of a weekend day or holiday. The weights are the maximum-likelihood mixture weights of a multinomial model of the helper trips of each type, fitted by expectation maximisation with equal weight for each helper city. MAR uses no target demand and is aggregation-consistent by Proposition~1(a). An intensity model of the kind of \citet{chi2026zeroshot}, $\hat\pi_{r,t}\propto\sum_c n_{r,c}a_{c,t}$, is also a mixture of additive shares, but it transfers the demand per point of interest instead of the fraction of demand carried by each component. To separate this difference from the choice of components, a matched-component intensity model (MCI) with the same components is also fitted, with one non-negative intensity per component and slot type shared by all helpers.
+
+\textbf{Hybrid (HYB).} The hybrid is the equal-weight average of MAR and the neural allocation, $\hat\pi^{\mathrm{HYB}}=\tfrac12\hat\pi^{\mathrm{MAR}}+\tfrac12\hat\pi^{\mathrm{neural}}$, where the neural part is used fine-then-sum wherever a finer official unit exists. The weight of one half was fixed before any evaluation, and the hybrid is consistent whenever its neural part is used fine-then-sum.
+
+%% ============================================================================
+\section{Data and evaluation}
+\label{sec:setup}
+
+\subsection{Data}
+\label{sec:data}
+
+Table~\ref{tab:data} lists the targets. For Chicago, the 2021 trips of the City of Chicago Taxi Trips dataset \citep{chicago_taxi} are aggregated by pickup community area. For New York City, the 2021 yellow-taxi trip records \citep{nyc_tlc} are aggregated by pickup taxi zone. For San Francisco, the 2023 taxi trips \citep{sf_taxi} are assigned to 2020 census tracts by their pickup coordinates, excluding pickups outside the tracts of the city, including the airport. For Washington, DC, the 2021 taxi trips \citep{dc_taxi} are assigned to 2020 census tracts; their timestamps are rounded to the hour, so this target is evaluated hourly. The coarse targets use the same trips: each tract is assigned to the 2020 ZIP Code Tabulation Area in San Francisco or to the Neighborhood Cluster in Washington, DC that it overlaps most, trips and additive covariates are summed, and map features are recomputed with the area-weighted formula. For Austin, the trips of the ride-hailing service RideAustin \citep{rideaustin} from 4 June 2016 to 6 February 2017 are used; their coordinates are rounded to 0.01 degrees, each pair of rounded coordinates is a cell of about 1\,km, and a cell is kept if it received at least one trip per week on average. Since these cells are defined by where trips occurred, they are less independent of the demand than the official regions of the other targets.
+
+\begin{table}[t]
+\centering
+\caption{Targets. The coarse targets use the trips of San Francisco and Washington, DC aggregated to coarser official units, and Austin is a ride-hailing service.}
+\label{tab:data}
+\small
+\resizebox{\textwidth}{!}{\begin{tabular}{lllrrr}
+\toprule
+Target & Units & Period & Regions & Median area, km$^2$ & Trips \\
+\midrule
+Chicago & community areas & 2021 & 77 & 7.39 & \num{3639126} \\
+New York City & taxi zones & 2021 & 263 & 2.14 & \num{30533607} \\
+San Francisco & census tracts & 2023 & 243 & 0.35 & \num{1703882} \\
+Washington, DC & census tracts & 2021 & 206 & 0.52 & \num{1195111} \\
+San Francisco, coarse & ZIP-code areas & 2023 & 26 & 4.70 & \num{1703882} \\
+Washington, DC, coarse & neighbourhood clusters & 2021 & 44 & 3.42 & \num{1195111} \\
+Austin, ride-hailing & 1\,km cells & 4 June 2016 to 6 February 2017 & 684 & 1.07 & \num{900643} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+For the controlled re-zoning, the tracts of San Francisco and Washington, DC were grouped into nested partitions. For each of five families, area-weighted $k$-means clustering of the tract centroids gives $R/2$ zones from the $R$ tracts with random state $f$ for family $f$, and each further level clusters the zones of the level below into $R/4$, $R/8$ and $R/16$ zones, so that every zone is a union of zones of the finer levels. This gives 122, 61, 30 and 15 zones in San Francisco and 103, 52, 26 and 13 zones in Washington, DC, with median areas from 0.9 to 11\,km$^2$ and from 1.4 to 13.5\,km$^2$. The trips and additive covariates of a zone are sums over its tracts, and its map features are recomputed with the area-weighted formula. For Austin, the cells were merged into aligned squares of $2\times2$, $3\times3$ and $4\times4$ cells, which gives 241, 136 and 85 zones.
+
+\subsection{Protocol and metrics}
+\label{sec:protocol}
+
+For each target, the level helpers are all other taxi cities, and the share helpers are the other taxi cities whose pickup timestamps have a native resolution of 30 minutes or finer, which excludes Washington, DC as a share helper. The method, the helper rules and the evaluation plan were fixed before any held-out run, and each held-out city was evaluated once. The aggregation study was specified with its decision rules before any of its numbers were computed. An aggregation effect is declared if fine-then-sum lowers the share error of the XGBoost allocator by at least 5\% at both of the two coarsest levels in both cities. Of the two candidates, MAR and the hybrid, the one with the lower mean ratio of its share error to that of the better fixed rule, averaged first within and then over the four cities, is chosen. A claim of a better method requires the chosen candidate to be more accurate than the neural allocator, the published allocation and MCI at five of the six official targets and than the neural allocator used fine-then-sum at both coarse targets, with a mean share error at least 5\% below that of the neural allocator. The held-out test succeeds if the chosen candidate is more accurate than both the neural allocator and the better fixed rule at two of the three partitions of Austin. All protocols are in the code repository.
+
+The metrics are the mean absolute error, MAE, and the root mean squared error, RMSE, in trips per region and slot over the full year, as in the zero-shot comparisons of \citet{li2024opencity} and \citet{li2024urbangpt}. Each configuration is trained ten times and the predictions are averaged. Comparisons use the daily errors, 365 days for the taxi cities and 248 for Austin, with a paired 7-day block bootstrap of 2{,}000 draws that preserves the weekly cycle and the dependence between adjacent days; the mean daily difference, its 95\% interval and the share of days on which one method is better are reported. These intervals describe the variation over days within a target, conditional on its zones, and not uncertainty over unseen cities. For the allocation alone, the share error is the total variation distance $\mathrm{TV}=\tfrac12\sum_r|q_{r,t}-\hat\pi_{r,t}|$ between observed and predicted shares, averaged over slots with weights equal to the observed slot totals. TV does not depend on the predicted slot totals and is used for the decisions of the aggregation study. The MAE also depends on these totals and, since most region-slots of the sparse targets are empty and the MAE is minimised by the median rather than the mean \citep{gneiting2011point}, it favours low predictions there, so both metrics are reported.
+
+\subsection{Comparison allocations}
+\label{sec:baselines}
+
+All allocations use the same level and rhythm. The fixed rules are the uniform allocation, the food count, which allocates in proportion to the number of food places, and jobs and residents, which allocates in proportion to the sum of LODES jobs and resident workers. The base joint allocator is the neural network trained on native helpers without airport information. The spatial allocation of \citet{chi2026zeroshot} was reimplemented from their Section~3.4: the heat of a region is the sum over categories of its point-of-interest count multiplied by a learned temporal activity of the category, trained with the Kullback-Leibler loss on the pooled helper cities. The first stage of their framework, a regression of the city total on city indicators, cannot be estimated from two or three helper cities and is replaced by the level and rhythm of this study; the categories are the eight point-of-interest groups and the resident workers, and ten runs are averaged. In this reimplementation the learned activities collapse to a single category, food, which persisted with a different output activation and a rescaling of the categories, so that the allocation is nearly proportional to the food count. This is a property of the reimplementation under these adaptations and not a statement about the full framework.
+
+%% ============================================================================
+\section{Results}
+\label{sec:results}
+
+\subsection{Learned and additive allocations across targets}
+\label{sec:acrosstargets}
+
+Table~\ref{tab:alltargets} compares the allocations at the six official targets. In the development cities, a learned allocator is more accurate than every fixed rule. In Chicago, the neural allocator reaches an MAE of 1.83, with a 95\% interval from 1.74 to 1.91, and an RMSE of 5.21, from 4.91 to 5.48. Relative to the base joint allocator, it lowers the MAE by 0.85 trips per region and slot, from 0.70 to 1.02, and is better on 95\% of days. In New York City, the XGBoost allocator is the most accurate, with 6.29 and 16.95 against 7.45 and 17.59 for the neural allocator, which itself improves on the base joint allocator on every day. The contribution of each component of the neural allocator is reported in Supplementary Section~S1. Fig.~\ref{fig:maps} shows that the neural allocator reproduces the high demand at O'Hare and in the Loop and the low demand in parts of the South Side of Chicago, whereas the base allocator spreads demand more evenly, and that in New York City both assign too much demand to the outer boroughs. For context, on the same community-area benchmark of Chicago, OpenCity, which reads recent observations of the target, reports an MAE of 1.91 and an RMSE of 4.42 \citep{li2024opencity}; the protocols differ, and the comparison with published results is given in Supplementary Section~S7.
+
+\begin{table}[t]
+\centering
+\caption{Allocations at the six official targets, zero-shot, with MAE / RMSE in trips per region and slot (Washington, DC hourly). All rows use the same level and rhythm. The last column is the mean over the four cities, with the two zonings of a city averaged first, of the share error TV divided by the TV of the better of the two fixed rules, food count and jobs and residents, at each target; values below one are better than the better fixed rule, which is chosen with hindsight and is therefore not itself a deployable allocation. The neural allocation is used directly or fine-then-sum (FTS) from the tracts at the two coarse targets. The XGBoost allocator uses scale-matched helpers.}
+\label{tab:alltargets}
+\small
+\resizebox{\textwidth}{!}{\begin{tabular}{lccccccc}
+\toprule
+Allocation & Chicago & NYC & SF tracts & DC tracts & SF ZIP areas & DC clusters & TV ratio \\
+\midrule
+Uniform & 4.058 / 10.535 & 10.034 / 20.290 & 0.564 / 1.137 & 0.937 / 2.688 & 3.347 / 5.025 & 3.529 / 6.850 & 1.407 \\
+Food count & 2.711 / 7.884 & 8.256 / 18.874 & 0.476 / \textbf{0.979} & 0.851 / 2.476 & 2.382 / 3.929 & 2.919 / 6.186 & 1.044 \\
+Jobs and residents & 2.595 / 7.413 & 8.645 / 18.572 & 0.488 / 1.010 & \textbf{0.804} / \textbf{2.404} & 2.487 / 4.049 & \textbf{2.637} / \textbf{6.001} & 1.029 \\
+Chi et al., reimplemented & 2.712 / 7.882 & 8.749 / 19.416 & 0.476 / \textbf{0.979} & 0.851 / 2.476 & 2.382 / 3.929 & 2.919 / 6.186 & 1.060 \\
+\midrule
+Neural, direct & \textbf{1.829} / 5.207 & 7.454 / 17.590 & 0.485 / 1.082 & 0.856 / 2.658 & 3.443 / 6.262 & 3.181 / 7.998 & 1.023 \\
+Neural, FTS at coarse targets & \textbf{1.829} / 5.207 & 7.454 / 17.590 & 0.485 / 1.082 & 0.856 / 2.658 & 2.606 / 4.463 & 2.959 / 7.244 & 0.950 \\
+XGBoost, scale-matched & 2.451 / 6.991 & \textbf{6.286} / \textbf{16.950} & 0.505 / 1.170 & 0.923 / 2.780 & 3.113 / 5.199 & 4.162 / 11.619 & 1.120 \\
+\midrule
+MCI & 2.395 / 6.964 & 7.946 / 17.826 & 0.467 / 1.005 & 0.811 / 2.449 & 2.286 / 3.828 & 2.816 / 6.324 & 0.974 \\
+MAR & 2.407 / 6.973 & 7.913 / 17.797 & 0.469 / 1.019 & 0.811 / 2.433 & 2.313 / 3.880 & 2.809 / 6.252 & 0.977 \\
+Hybrid, HYB & 1.881 / \textbf{5.159} & 7.605 / 17.387 & \textbf{0.459} / 0.990 & 0.820 / 2.496 & \textbf{2.194} / \textbf{3.680} & 2.836 / 6.644 & \textbf{0.908} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_maps.pdf}
+\caption{Annual pickups per region in 2021 on a logarithmic scale, as observed, as predicted by the neural allocator in the zero-shot setting and as predicted by the base allocator, for Chicago at the top and New York City at the bottom.}
+\label{fig:maps}
+\end{figure}
+
+Outside the development cities the ranking changes. The food count is the most accurate of the learned allocators and fixed rules at both targets of San Francisco, and jobs and residents at both targets of Washington, DC. When the aggregation-consistent allocators are included, the hybrid is the most accurate in MAE at both targets of San Francisco, and jobs and residents remains the most accurate in Washington, DC. For the same trips, the share error of the neural allocator relative to the better fixed rule grows from 1.03 at the tracts to 1.61 at the ZIP-code areas of San Francisco, and from 1.10 at the tracts to 1.36 at the clusters of Washington, DC. The reimplemented allocation of \citet{chi2026zeroshot} coincides with the food count at every target except New York City, with a rank correlation of the mean shares of 1.000, and 0.972 in New York City. MAE and TV rank the allocations in the same order at five of the six targets; in Chicago, the XGBoost allocator has a slightly lower TV than MCI and MAR, 0.397 against 0.398 and 0.400, but a higher MAE. The fitted weights of MAR concentrate on two components in all targets, the food count with 0.46 to 0.67 and the jobs with 0.30 to 0.53, while every other component receives less than 0.05.
+
+\subsection{Controlled re-zoning}
+\label{sec:rezoning}
+
+Table~\ref{tab:rezoning} and Fig.~\ref{fig:rezoning} report the controlled re-zoning, in which the trips, the city totals and the trained models are fixed and only the zoning changes. Fine-then-sum lowered the share error of the XGBoost allocator by 10.1\%, with a 95\% interval from 9.7\% to 10.5\%, and by 26.4\%, from 25.9\% to 26.9\%, at the two coarsest levels of San Francisco, and by 3.7\%, from 2.2\% to 4.9\%, and by 13.2\%, from 8.9\% to 16.9\%, in Washington, DC, so the pre-specified threshold of 5\% was missed at one of the four levels. At the milder levels the effect is small, from $-2.2\%$ to 8.7\%, and at the official coarse zonings it is 19.2\% for the ZIP-code areas and 11.2\% for the clusters. For the neural allocator, which can be compared only at the official coarse targets because it was not retrained, fine-then-sum lowers the share error by 27.9\% and 10.2\%, and the MAE from 3.44 to 2.61 and from 3.18 to 2.96 (Table~\ref{tab:alltargets}).
+
+\begin{table}[t]
+\centering
+\caption{Controlled re-zoning of the same trips. Share error TV, averaged over five nested partition families per level; the tracts and the official coarse zonings are single zonings. The XGBoost allocator is trained once per city on native helpers and applied directly to the zones (direct) or to the tracts and summed (FTS); the neural allocation is fine-then-sum. $\Delta$ is the mean over the five families of the relative reduction of TV from direct to FTS, and the inconsistency is the mean $\mathrm{TV}(\hat{\mathbf p},\mathbf p)$ between the direct and the FTS shares, weighted by the predicted slot totals, which uses no target demand.}
+\label{tab:rezoning}
+\small
+\resizebox{\textwidth}{!}{\begin{tabular}{llrccccccc}
+\toprule
+City & Zoning & Zones & Food count & Jobs and residents & XGBoost, direct & XGBoost, FTS & Neural, FTS & $\Delta$, \% & Inconsistency \\
+\midrule
+San Francisco & tracts & 243 & \textbf{0.621} & 0.645 & 0.671 & 0.671 & 0.642 & 0.0 & 0.000 \\
+ & $R/2$ & 122 & \textbf{0.448} & 0.493 & 0.509 & 0.511 & 0.482 & $-0.4$ & 0.261 \\
+ & $R/4$ & 61 & \textbf{0.359} & 0.399 & 0.437 & 0.446 & 0.402 & $-2.2$ & 0.259 \\
+ & $R/8$ & 30 & \textbf{0.252} & 0.297 & 0.361 & 0.323 & 0.292 & 10.1 & 0.268 \\
+ & $R/16$ & 15 & \textbf{0.190} & 0.224 & 0.356 & 0.252 & 0.227 & 26.4 & 0.274 \\
+ & ZIP areas & 26 & \textbf{0.296} & 0.322 & 0.459 & 0.371 & 0.343 & 19.2 & 0.290 \\
+\midrule
+Washington, DC & tracts & 206 & 0.560 & \textbf{0.519} & 0.617 & 0.617 & 0.572 & 0.0 & 0.000 \\
+ & $R/2$ & 103 & 0.452 & \textbf{0.405} & 0.507 & 0.487 & 0.469 & 4.0 & 0.176 \\
+ & $R/4$ & 52 & 0.367 & \textbf{0.319} & 0.417 & 0.380 & 0.358 & 8.7 & 0.203 \\
+ & $R/8$ & 26 & 0.291 & \textbf{0.248} & 0.313 & 0.300 & 0.284 & 3.7 & 0.181 \\
+ & $R/16$ & 13 & 0.238 & \textbf{0.196} & 0.286 & 0.244 & 0.236 & 13.2 & 0.252 \\
+ & clusters & 44 & 0.373 & \textbf{0.321} & 0.398 & 0.353 & 0.392 & 11.2 & 0.182 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_rezoning.pdf}
+\caption{Share error of each allocation divided by that of the better fixed rule, food count in San Francisco and jobs and residents in Washington, DC, against the number of zones of the nested partitions, averaged over five families. The left-most points are the tracts. Values above one are worse than the better fixed rule.}
+\label{fig:rezoning}
+\end{figure}
+
+The inconsistency between the direct and the fine-then-sum shares is between 0.176 and 0.290 on average at every merged level and at both official coarse zonings, including the levels at which the error hardly changes. With the slot weights of the share error, it differs from these values by at most 0.007, and with these common weights the bound of Proposition~2 holds at all 42 merged zonings, where the change in error is 0.17 of the bound on average and at most 0.68 (Fig.~\ref{fig:bound}). A large inconsistency therefore indicates that the zoning matters for a learned allocator, but not which of the two predictions is more accurate. Fine-then-sum also does not close the gap to the fixed rules. The share error of the neural allocator used fine-then-sum rises from 1.03 to 1.20 times that of the better fixed rule from the tracts to 15 zones in San Francisco and from 1.10 to 1.21 from the tracts to 13 zones in Washington, DC, and that of the XGBoost allocator from 1.08 to 1.33 and from 1.19 to 1.25. Part of the growing disadvantage of the learned allocators is therefore removed by aggregation-consistent use, and the remainder is not. A plausible explanation of the remainder, which is not tested here, is that the errors of the learned allocators are spatially correlated, for example a systematic over-allocation to some districts, so that they do not cancel when zones are merged, whereas the errors of the count rules are more local.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.75\textwidth]{figs/fig_bound.pdf}
+\caption{Change in share error of the XGBoost allocator from direct prediction to fine-then-sum against the inconsistency between the two predictions, for the 40 nested zonings, with larger markers for coarser levels, and the two official coarse zonings. Both quantities are averaged over the slots with the same weights, the observed slot totals, so that the bound of Proposition~2, which holds slot by slot, also holds for the averages (shaded cone).}
+\label{fig:bound}
+\end{figure}
+
+\subsection{Aggregation-consistent allocators and held-out partitions}
+\label{sec:consresults}
+
+The hybrid had the lower mean ratio of its share error to that of the better fixed rule, 0.908 against 0.977 for MAR, and was therefore chosen by the rule fixed in advance (Table~\ref{tab:alltargets}). It is more accurate than the reimplemented allocation of \citet{chi2026zeroshot} at all six official targets, with share errors 2.9\% to 34.5\% lower and 95\% intervals that exclude zero, and more accurate than the neural allocator at the four targets outside its development cities, by 6.2\% to 43.5\%. In Chicago and New York City its share error is 8.5\% and 1.7\% higher than that of the neural allocator, although its RMSE is lower in both, and in Washington, DC it is less accurate than MCI and the jobs-and-residents rule, so the hybrid is reported as an aggregation-consistent allocation with a favourable average rather than as a better method. MAR and MCI differ by only 0.003 in the mean ratio, so transferring the fraction of demand carried by each component or a per-unit intensity makes little difference with these components, and the neural allocator itself reaches a mean ratio of 0.950 when it is used fine-then-sum at the coarse targets, against 1.023 when it is used directly.
+
+\begin{table}[t]
+\centering
+\caption{Held-out partitions of Austin: the cells merged into aligned squares of $2\times2$, $3\times3$ and $4\times4$ cells, which had not been scored before. Share error TV and fully strict MAE / RMSE in rides per zone and 30-minute slot. The neural allocation uses scale-matched helpers and is fine-then-sum from the cells; the XGBoost allocator uses native helpers.}
+\label{tab:austinpart}
+\small
+\resizebox{\textwidth}{!}{\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{2}{c}{$2\times2$, 241 zones} & \multicolumn{2}{c}{$3\times3$, 136 zones} & \multicolumn{2}{c}{$4\times4$, 85 zones} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Allocation & TV & MAE / RMSE & TV & MAE / RMSE & TV & MAE / RMSE \\
+\midrule
+Food count, equal to the Chi et al. class & 0.548 & 0.331 / 2.666 & 0.479 & 0.571 / 4.042 & 0.440 & 0.897 / 6.015 \\
+Jobs and residents & 0.611 & 0.336 / 2.670 & 0.538 & 0.579 / 4.057 & 0.511 & 0.906 / 6.028 \\
+MAR & 0.547 & 0.331 / 2.664 & 0.478 & 0.571 / 4.043 & 0.443 & 0.896 / 6.012 \\
+Neural, FTS & 0.508 & 0.329 / 2.658 & 0.439 & 0.568 / 4.038 & 0.393 & 0.890 / 6.000 \\
+Hybrid, HYB & 0.522 & 0.330 / 2.661 & 0.452 & 0.569 / 4.040 & 0.413 & 0.893 / 6.006 \\
+XGBoost, direct & 0.498 & 0.323 / 2.653 & 0.498 & 0.564 / 4.032 & 0.435 & 0.890 / 5.996 \\
+XGBoost, FTS & \textbf{0.436} & \textbf{0.318} / \textbf{2.640} & \textbf{0.369} & \textbf{0.550} / \textbf{4.005} & \textbf{0.307} & \textbf{0.864} / \textbf{5.949} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+At the held-out partitions of Austin (Table~\ref{tab:austinpart}), the most accurate allocation at all three zonings was the XGBoost allocator used fine-then-sum, whose share error was 12.5\%, 25.8\% and 29.4\% lower than that of the same model applied directly to the merged zones. Since these partitions had not been scored before, this is the cleanest evidence in this study that predicting at fine units helps a learned allocator at coarse zones, although Austin is one city with sparse ride-hailing demand. The hybrid was more accurate than the better fixed rule, the food count, by 4.7\% to 6.3\%, but 2.8\% to 4.9\% less accurate than the neural allocator used fine-then-sum, so the held-out test of the hybrid was not passed.
+
+\subsection{Scale-matched transfer}
+\label{sec:scalegain}
+
+Table~\ref{tab:scalegain} summarises the effect of scale matching on the neural allocator at all targets in which at least one share helper has finer regions than the target. In all six targets the gain is positive and its interval excludes zero, from 0.6\% in Austin to 11.3\% in Chicago, which has the largest size gap. As stated before the runs, the gain is larger at the coarse targets: at the clusters of Washington, DC, which use the same trips as its tracts, it is 4.3\% against 1.5\% at the tracts, and the ZIP-code areas of San Francisco gain 4.1\%, whereas scale matching does not apply at its tracts. The size of the regions, and not the city, therefore determines how much scale matching helps. The gain tends to increase with the size gap, but the relation is not tight, with a rank correlation of 0.71 over the six targets and an exact permutation $p$ of 0.14, so no functional relation is claimed.
+
+\begin{table}[t]
+\centering
+\caption{Gain of scale matching for the neural allocator, ten runs per head. The size gap is the median region area of the target divided by that of the finest share helper. The gain is the mean daily MAE difference between native and scale-matched helpers as a percentage of the MAE with native helpers, with its 95\% block-bootstrap interval. San Francisco has no helper with finer regions, so both conditions coincide.}
+\label{tab:scalegain}
+\small
+\resizebox{\textwidth}{!}{\begin{tabular}{lrrcccc}
+\toprule
+Target & Median area, km$^2$ & Size gap & Merged helpers & MAE native & MAE scale-matched & Gain, \%, with 95\% interval \\
+\midrule
+Chicago & 7.39 & 21.0 & 2 & 2.050 & 1.820 & 11.3 [7.5, 15.8] \\
+Washington, DC, clusters & 3.42 & 9.7 & 2 & 3.325 & 3.181 & 4.3 [3.1, 5.8] \\
+New York City & 2.14 & 6.1 & 1 & 7.600 & 7.450 & 2.0 [1.7, 2.2] \\
+Austin & 1.07 & 3.0 & 1 & 0.122 & 0.121 & 0.6 [0.5, 0.7] \\
+San Francisco, ZIP-code areas & 4.70 & 2.2 & 1 & 3.589 & 3.443 & 4.1 [3.4, 4.8] \\
+Washington, DC, tracts & 0.52 & 1.5 & 1 & 0.868 & 0.856 & 1.5 [1.3, 1.7] \\
+San Francisco, tracts & 0.35 & 0.16 & 0 & \multicolumn{2}{c}{identical} & 0 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Three further analyses qualify this result (Supplementary Sections~S2 and~S3). Assigning helper regions at random to the same number of blocks raised the MAE by 0.95 in Chicago and 1.39 in New York City relative to the proposed blocks, so the gain requires spatially coherent blocks and is not an effect of merging as such. In a sweep of the block size from a quarter to four times the median area of the target, very small and very large blocks lost most of the gain, but the best size differed between cities, so the median area of the target is a good but not an optimal choice. Finally, for the XGBoost allocator, scale matching lowered the MAE in Chicago, from 2.78 to 2.45, in New York City, from 7.99 to 6.29, and at the ZIP-code areas of San Francisco, by 4.4\%, but raised it at the tracts of Washington, DC by 2.0\%, in Austin by 1.7\% and at the clusters of Washington, DC by 38.6\%. The benefit of scale matching therefore depends on the allocator.
+
+%% ============================================================================
+\section{Discussion}
+\label{sec:discussion}
+
+The results show that the zoning of a target city changes how learned and count-based target-data-free allocations compare. Learned allocators were the most accurate in the two cities used for their development, whereas allocations proportional to additive counts were more accurate in San Francisco and Washington, DC, and their advantage grew when the same trips were put into coarser zones, although the best count rule of each city stayed the same at every resolution. Two mechanisms contribute. The first is aggregation consistency: additive allocations give the same answer for a union of zones as for the sum of its parts, whereas a learned allocator that scores a zone from averaged features need not, and predicting at the finest official units and summing lowered the coarse-zone error at the coarsest levels, by 3.7\% to 26.4\%, at the official coarse targets and at the held-out partitions of Austin, although not at the mildest levels. The second mechanism is not explained by consistency: even when used fine-then-sum, the learned allocators lost ground to the count rules as zones grew, which suggests spatially correlated errors that do not cancel under aggregation. Scale-matched transfer acts on the helper side of the same problem and improved the neural allocator in all six targets in which it applies, provided the helper blocks were spatially coherent. Aggregation consistency says whether an allocation behaves coherently when zones are merged, not whether it is geographically correct, and the findings are evidence of a mechanism in the studied cities rather than a general law.
+
+For practice, the method requires only public data for the target city, so it can provide a first demand map before any trip records exist and serve as a prior that is refined when data become available. Three recommendations follow for planners and for cross-city evaluations of this kind. First, a learned allocator that is used for zones much coarser than the units to which it can be applied should be evaluated fine-then-sum as well as directly, since summing fine predictions lowered the error at the coarsest levels, at both official coarse targets and at the held-out partitions of Austin. Second, its disagreement with its own direct prediction, which needs no target data, indicates whether the zoning matters, although not in which direction. Third, every learned allocation should be compared with allocations proportional to public counts, which are aggregation-consistent by construction and were more accurate than the learned allocators at four of the six official targets. When a planner re-aggregates finer helper cities to the zone size of the target, the effect should be checked for each allocator.
+
+Several limitations should be noted. Chicago and New York City informed the design of the method, and San Francisco and Washington, DC are held out only in the target role, so a test on cities that never entered the development would be stronger. Only four US taxi datasets with region-level pickups were available, the coarse targets reuse the trips of two of them, and the cells of Austin are defined by where trips occurred; in Austin the annual volume estimated from taxi cities was also 85\% too low (Supplementary Section~S4), so Austin tests the allocation more than the full pipeline. The fixed rules that are most accurate at a target were identified with hindsight and differ between cities, so the comparison with the better fixed rule is a yardstick, whereas MAR and the hybrid learn their weights from the helper cities. The aggregation study used saved predictions of the neural allocator, and its repeated partitions are evidence about boundaries within two cities rather than independent replications. Because the method uses no demand of the target, it is less accurate than methods that read recent target demand (Supplementary Section~S8). Finally, the public covariates were retrieved after the target years, and since OpenStreetMap changes over time, the derived region features are archived in the code repository.
+
+%% ============================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+This study examined how the zoning of a target city shapes zero-shot taxi demand estimates, in which no taxi data of the target city enter the prediction pipeline. Learned spatial allocators were the most accurate in their development cities, with an MAE of 1.83 and an RMSE of 5.21 in Chicago, whereas allocations proportional to additive public counts were more accurate at four other targets, increasingly so in coarser zones. Additive allocations are aggregation-consistent, learned allocators that score averaged features need not be, and the change in error between direct and fine-then-sum prediction is bounded by their disagreement, which needs no target data. Predicting at tracts and summing lowered the share error of a gradient-boosting allocator by 3.7\% to 26.4\% at the two coarsest levels of a controlled re-zoning and by 12.5\% to 29.4\% on held-out partitions of Austin, but the learned allocators still lost ground to the count rules as zones grew. Scale-matched re-aggregation of finer helpers improved the neural allocator in all six targets in which it applies, by 0.6\% to 11.3\%. Future work should test these findings in cities that took no part in the development, including cities outside the United States, model the spatial correlation of allocation errors directly, and estimate the annual volume of services such as ride-hailing.
+
+%% ============================================================================
+\section*{Declaration of competing interests}
+The author declares no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper. The author owns and operates the website miliroute.com, which hosts the public demonstration described below.
+
+\section*{Data and code availability}
+All data used in this study are publicly available from the sources cited in Section~\ref{sec:data}. The code for data preparation, feature construction, model training, evaluation, all protocols and the generation of every table and figure, together with the derived region features, is available at \url{https://github.com/MLDSPARROW/strict-zero-shot-taxi-demand}. A public demonstration of this kind of estimate, for 32 cities in the United States, the United Kingdom and Australia, is available at \url{https://miliroute.com/taxi-demand/}. It shows estimated taxi demand by area, weekday and half-hour, computed from a model trained on Chicago, New York City and San Francisco and from open map data of each city. The demonstration is provided for planning use and as an illustration of the setting; no taxi data of its cities were used, and its estimates have not been compared with real trips, so they are not evidence of accuracy outside the cities evaluated in this study.
+
+\section*{Funding}
+This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the writing process}
+During the preparation of this work the author used Claude by Anthropic to assist with editing the text and grammar. After using this tool, the author reviewed and edited the content as needed and takes full responsibility for the content of the publication.
+
+\bibliographystyle{elsarticle-harv}
+\bibliography{refs}
+
+\end{document}

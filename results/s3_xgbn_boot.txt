@@ -1,0 +1,7 @@
+Gain of scale matching for the XGBoost allocator (scale-matched minus native, fully strict MAE; negative = scale matching helps).
+Paired 7-day block bootstrap over days, 2000 draws.
+
+dc          native MAE 0.905 RMSE 2.672 | scale-matched MAE 0.923 RMSE 2.780 | difference +0.0184 [+0.0099, +0.0261] = +2.0% [+1.0%, +3.0%] | scale-matched better on 21% of days
+sf_zcta     native MAE 3.255 RMSE 5.476 | scale-matched MAE 3.113 RMSE 5.199 | difference -0.1418 [-0.1506, -0.1326] = -4.4% [-4.6%, -4.1%] | scale-matched better on 100% of days
+dc_cluster  native MAE 3.003 RMSE 6.659 | scale-matched MAE 4.162 RMSE 11.619 | difference +1.1588 [+1.0890, +1.2338] = +38.6% [+36.4%, +41.1%] | scale-matched better on 0% of days
+austin      native MAE 0.118 RMSE 1.092 | scale-matched MAE 0.120 RMSE 1.095 | difference +0.0020 [+0.0016, +0.0023] = +1.7% [+1.6%, +1.8%] | scale-matched better on 1% of days

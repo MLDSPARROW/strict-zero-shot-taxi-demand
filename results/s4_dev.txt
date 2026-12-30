@@ -1,0 +1,86 @@
+S4 DEVELOPMENT (PROTOCOL_V21 + Amendment 1). TV = demand-weighted share error per slot; strict = fully strict MAE / RMSE.
+Components dropped where any of target / helpers has a zero city total (common set). Best fixed rule = better of food, jobs + residents.
+
+===== chicago: components used: food, retail, office, transit, education, health, leisure, civic, jobs, residents, rail, area
+   neural_final  TV 0.2793   strict MAE / RMSE    1.829 /    5.207
+   HYB           TV 0.3031   strict MAE / RMSE    1.881 /    5.159
+   xgb_M         TV 0.3970   strict MAE / RMSE    2.451 /    6.991
+   MCI           TV 0.3976   strict MAE / RMSE    2.395 /    6.964
+   MAR           TV 0.3997   strict MAE / RMSE    2.407 /    6.973
+   jobs_res      TV 0.4371   strict MAE / RMSE    2.595 /    7.413
+   food          TV 0.4624   strict MAE / RMSE    2.711 /    7.884
+   chi           TV 0.4625   strict MAE / RMSE    2.712 /    7.882
+   MAR mean pi: food 0.67, retail 0.00, office 0.00, transit 0.00, education 0.00, health 0.00, leisure 0.00, civic 0.00, jobs 0.32, residents 0.00, rail 0.00, area 0.00
+===== nyc: components used: food, retail, office, transit, education, health, leisure, civic, jobs, residents, rail, area
+   xgb_M         TV 0.4609   strict MAE / RMSE    6.286 /   16.950
+   neural_final  TV 0.5617   strict MAE / RMSE    7.454 /   17.590
+   HYB           TV 0.5713   strict MAE / RMSE    7.605 /   17.387
+   MAR           TV 0.5948   strict MAE / RMSE    7.913 /   17.797
+   MCI           TV 0.5973   strict MAE / RMSE    7.946 /   17.826
+   food          TV 0.6234   strict MAE / RMSE    8.256 /   18.874
+   jobs_res      TV 0.6567   strict MAE / RMSE    8.645 /   18.572
+   chi           TV 0.6627   strict MAE / RMSE    8.749 /   19.416
+   MAR mean pi: food 0.58, retail 0.04, office 0.04, transit 0.01, education 0.01, health 0.01, leisure 0.01, civic 0.00, jobs 0.30, residents 0.01, rail 0.00, area 0.00
+===== sf: components used: food, retail, office, transit, education, health, leisure, civic, jobs, residents, rail, area
+   HYB           TV 0.6015   strict MAE / RMSE    0.459 /    0.990
+   MCI           TV 0.6143   strict MAE / RMSE    0.467 /    1.005
+   MAR           TV 0.6174   strict MAE / RMSE    0.469 /    1.019
+   food          TV 0.6205   strict MAE / RMSE    0.476 /    0.979
+   chi           TV 0.6205   strict MAE / RMSE    0.476 /    0.979
+   neural_final  TV 0.6419   strict MAE / RMSE    0.485 /    1.082
+   jobs_res      TV 0.6446   strict MAE / RMSE    0.488 /    1.010
+   xgb_M         TV 0.6713   strict MAE / RMSE    0.505 /    1.170
+   MAR mean pi: food 0.46, retail 0.00, office 0.00, transit 0.00, education 0.00, health 0.00, leisure 0.00, civic 0.00, jobs 0.53, residents 0.00, rail 0.01, area 0.00
+===== dc: components used: food, retail, office, transit, education, health, leisure, civic, jobs, residents, rail, area
+   jobs_res      TV 0.5186   strict MAE / RMSE    0.804 /    2.404
+   MCI           TV 0.5217   strict MAE / RMSE    0.811 /    2.449
+   MAR           TV 0.5227   strict MAE / RMSE    0.811 /    2.433
+   HYB           TV 0.5368   strict MAE / RMSE    0.820 /    2.496
+   chi           TV 0.5596   strict MAE / RMSE    0.851 /    2.476
+   food          TV 0.5596   strict MAE / RMSE    0.851 /    2.476
+   neural_final  TV 0.5724   strict MAE / RMSE    0.856 /    2.658
+   xgb_M         TV 0.6270   strict MAE / RMSE    0.923 /    2.780
+   MAR mean pi: food 0.61, retail 0.00, office 0.00, transit 0.00, education 0.00, health 0.00, leisure 0.00, civic 0.00, jobs 0.38, residents 0.00, rail 0.00, area 0.00
+===== sf_zcta: components used: food, retail, office, transit, education, health, leisure, civic, jobs, residents, rail, area
+   HYB           TV 0.2687   strict MAE / RMSE    2.194 /    3.680
+   MCI           TV 0.2871   strict MAE / RMSE    2.286 /    3.828
+   MAR           TV 0.2926   strict MAE / RMSE    2.313 /    3.880
+   food          TV 0.2955   strict MAE / RMSE    2.382 /    3.929
+   chi           TV 0.2955   strict MAE / RMSE    2.382 /    3.929
+   jobs_res      TV 0.3221   strict MAE / RMSE    2.487 /    4.049
+   neural_fts    TV 0.3429   strict MAE / RMSE    2.606 /    4.463
+   xgb_M         TV 0.4349   strict MAE / RMSE    3.113 /    5.199
+   neural_final  TV 0.4755   strict MAE / RMSE    3.443 /    6.262
+   MAR mean pi: food 0.46, retail 0.00, office 0.00, transit 0.00, education 0.00, health 0.00, leisure 0.00, civic 0.00, jobs 0.53, residents 0.00, rail 0.01, area 0.00
+===== dc_cluster: components used: food, retail, office, transit, education, health, leisure, civic, jobs, residents, rail, area
+   jobs_res      TV 0.3211   strict MAE / RMSE    2.637 /    6.001
+   MAR           TV 0.3485   strict MAE / RMSE    2.809 /    6.252
+   MCI           TV 0.3490   strict MAE / RMSE    2.816 /    6.324
+   HYB           TV 0.3620   strict MAE / RMSE    2.836 /    6.644
+   food          TV 0.3727   strict MAE / RMSE    2.919 /    6.186
+   chi           TV 0.3727   strict MAE / RMSE    2.919 /    6.186
+   neural_fts    TV 0.3920   strict MAE / RMSE    2.959 /    7.244
+   neural_final  TV 0.4366   strict MAE / RMSE    3.181 /    7.998
+   xgb_M         TV 0.6113   strict MAE / RMSE    4.162 /   11.619
+   MAR mean pi: food 0.61, retail 0.00, office 0.00, transit 0.00, education 0.00, health 0.00, leisure 0.00, civic 0.00, jobs 0.38, residents 0.00, rail 0.00, area 0.00
+
+City-equal mean of TV / best fixed rule: MAR 0.977, HYB 0.908, MCI 0.974, neural_final 1.023, chi 1.060
+CHOICE (fixed rule): HYB
+   beats neural final at 4/6, Chi at 6/6, MCI at 4/6, neural FTS at both coarse targets: True; city-equal mean TV 7.6% lower than neural final
+   chicago     vs neural_final -8.5% [-11.0, -6.0] vs chi +34.5% [+32.4, +36.4] vs MCI +23.8% [+22.5, +25.0] vs food +34.5% [+32.4, +36.4] vs jobs_res +30.7% [+29.3, +31.9]
+   nyc         vs neural_final -1.7% [-2.0, -1.3] vs chi +13.8% [+13.5, +14.0] vs MCI +4.4% [+4.1, +4.6] vs food +8.4% [+8.1, +8.6] vs jobs_res +13.0% [+12.7, +13.3]
+   sf          vs neural_final +6.3% [+6.1, +6.5] vs chi +3.1% [+2.8, +3.3] vs MCI +2.1% [+2.0, +2.2] vs food +3.1% [+2.8, +3.3] vs jobs_res +6.7% [+6.6, +6.8]
+   dc          vs neural_final +6.2% [+5.7, +6.7] vs chi +4.1% [+2.7, +5.4] vs MCI -2.9% [-3.2, -2.6] vs food +4.1% [+2.7, +5.4] vs jobs_res -3.5% [-4.0, -3.0]
+   sf_zcta     vs neural_final +43.5% [+43.0, +44.0] vs chi +9.1% [+8.1, +10.1] vs MCI +6.4% [+5.8, +7.1] vs food +9.1% [+8.1, +10.1] vs jobs_res +16.6% [+16.1, +17.2]
+   dc_cluster  vs neural_final +17.1% [+16.7, +17.5] vs chi +2.9% [+1.3, +4.5] vs MCI -3.7% [-4.5, -2.9] vs food +2.9% [+1.3, +4.5] vs jobs_res -12.7% [-13.9, -11.6]
+FRAMING (fixed rule): DIAGNOSTIC framing
+
+Nested development zonings (mean TV over 5 families): food, jobs+res, MAR, neural FTS, HYB
+   sf R/2   food 0.4483  jobs_res 0.4927  MAR 0.4639  neural_fts 0.4819  HYB 0.4358
+   sf R/4   food 0.3594  jobs_res 0.3988  MAR 0.3734  neural_fts 0.4020  HYB 0.3415
+   sf R/8   food 0.2518  jobs_res 0.2971  MAR 0.2620  neural_fts 0.2915  HYB 0.2261
+   sf R/16  food 0.1901  jobs_res 0.2238  MAR 0.1873  neural_fts 0.2273  HYB 0.1654
+   dc R/2   food 0.4523  jobs_res 0.4054  MAR 0.4213  neural_fts 0.4694  HYB 0.4368
+   dc R/4   food 0.3672  jobs_res 0.3186  MAR 0.3387  neural_fts 0.3575  HYB 0.3408
+   dc R/8   food 0.2912  jobs_res 0.2484  MAR 0.2680  neural_fts 0.2840  HYB 0.2679
+   dc R/16  food 0.2377  jobs_res 0.1955  MAR 0.2189  neural_fts 0.2358  HYB 0.2206

@@ -1,0 +1,48 @@
+S2 BUILD (PROTOCOL_V21). Identity checks: features of the identity zoning vs the archived region features (first 18).
+sf: 243 units, identity feature max abs diff 0.0000 (median 0.00000)
+dc: 206 units, identity feature max abs diff 0.0000 (median 0.00000)
+austin: 684 units, identity feature max abs diff 0.0000 (median 0.00000)
+sf family 0 level R/2: 122 zones, median area 0.90 km2, trips kept 1.000000
+sf family 0 level R/4: 61 zones, median area 2.08 km2, trips kept 1.000000
+sf family 0 level R/8: 30 zones, median area 4.91 km2, trips kept 1.000000
+sf family 0 level R/16: 15 zones, median area 10.39 km2, trips kept 1.000000
+sf family 1 level R/2: 122 zones, median area 0.88 km2, trips kept 1.000000
+sf family 1 level R/4: 61 zones, median area 2.05 km2, trips kept 1.000000
+sf family 1 level R/8: 30 zones, median area 5.37 km2, trips kept 1.000000
+sf family 1 level R/16: 15 zones, median area 11.17 km2, trips kept 1.000000
+sf family 2 level R/2: 122 zones, median area 0.88 km2, trips kept 1.000000
+sf family 2 level R/4: 61 zones, median area 1.98 km2, trips kept 1.000000
+sf family 2 level R/8: 30 zones, median area 4.79 km2, trips kept 1.000000
+sf family 2 level R/16: 15 zones, median area 12.59 km2, trips kept 1.000000
+sf family 3 level R/2: 122 zones, median area 0.88 km2, trips kept 1.000000
+sf family 3 level R/4: 61 zones, median area 1.90 km2, trips kept 1.000000
+sf family 3 level R/8: 30 zones, median area 4.97 km2, trips kept 1.000000
+sf family 3 level R/16: 15 zones, median area 12.12 km2, trips kept 1.000000
+sf family 4 level R/2: 122 zones, median area 0.87 km2, trips kept 1.000000
+sf family 4 level R/4: 61 zones, median area 2.04 km2, trips kept 1.000000
+sf family 4 level R/8: 30 zones, median area 4.95 km2, trips kept 1.000000
+sf family 4 level R/16: 15 zones, median area 12.33 km2, trips kept 1.000000
+dc family 0 level R/2: 103 zones, median area 1.37 km2, trips kept 1.000000
+dc family 0 level R/4: 52 zones, median area 2.80 km2, trips kept 1.000000
+dc family 0 level R/8: 26 zones, median area 7.05 km2, trips kept 1.000000
+dc family 0 level R/16: 13 zones, median area 13.51 km2, trips kept 1.000000
+dc family 1 level R/2: 103 zones, median area 1.41 km2, trips kept 1.000000
+dc family 1 level R/4: 52 zones, median area 2.94 km2, trips kept 1.000000
+dc family 1 level R/8: 26 zones, median area 6.47 km2, trips kept 1.000000
+dc family 1 level R/16: 13 zones, median area 12.84 km2, trips kept 1.000000
+dc family 2 level R/2: 103 zones, median area 1.40 km2, trips kept 1.000000
+dc family 2 level R/4: 52 zones, median area 3.02 km2, trips kept 1.000000
+dc family 2 level R/8: 26 zones, median area 6.67 km2, trips kept 1.000000
+dc family 2 level R/16: 13 zones, median area 12.72 km2, trips kept 1.000000
+dc family 3 level R/2: 103 zones, median area 1.37 km2, trips kept 1.000000
+dc family 3 level R/4: 52 zones, median area 2.89 km2, trips kept 1.000000
+dc family 3 level R/8: 26 zones, median area 6.51 km2, trips kept 1.000000
+dc family 3 level R/16: 13 zones, median area 12.86 km2, trips kept 1.000000
+dc family 4 level R/2: 103 zones, median area 1.37 km2, trips kept 1.000000
+dc family 4 level R/4: 52 zones, median area 2.80 km2, trips kept 1.000000
+dc family 4 level R/8: 26 zones, median area 6.49 km2, trips kept 1.000000
+dc family 4 level R/16: 13 zones, median area 13.47 km2, trips kept 1.000000
+austin merged 2x2: 241 zones (from 684 cells), median area 3.20 km2; trips not read (held out)
+austin merged 3x3: 136 zones (from 684 cells), median area 4.27 km2; trips not read (held out)
+austin merged 4x4: 85 zones (from 684 cells), median area 6.39 km2; trips not read (held out)
+done

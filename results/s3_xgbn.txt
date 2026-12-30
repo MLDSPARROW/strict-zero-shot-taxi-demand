@@ -1,0 +1,9 @@
+XGBoost allocator, native helpers, 10 runs, direct at each official target. strict MAE / RMSE and TV; scale-matched values from the paper.
+
+chicago     native: MAE 2.779 RMSE 7.517 TV 0.4688 | scale-matched (paper): MAE 2.451 RMSE 6.991 | matched minus native MAE -0.328 (-11.8%)
+nyc         native: MAE 7.988 RMSE 18.233 TV 0.6014 | scale-matched (paper): MAE 6.286 RMSE 16.950 | matched minus native MAE -1.702 (-21.3%)
+sf          native: MAE 0.505 RMSE 1.170 TV 0.6713 | scale-matched (paper): MAE 0.505 RMSE 1.170 | matched minus native MAE +0.000 (+0.0%)
+dc          native: MAE 0.905 RMSE 2.672 TV 0.6183 | scale-matched (paper): MAE 0.923 RMSE 2.780 | matched minus native MAE +0.018 (+2.0%)
+sf_zcta     native: MAE 3.255 RMSE 5.476 TV 0.4587 | scale-matched (paper): MAE 3.113 RMSE 5.199 | matched minus native MAE -0.142 (-4.4%)
+dc_cluster  native: MAE 3.003 RMSE 6.659 TV 0.3978 | scale-matched (paper): MAE 4.162 RMSE 11.619 | matched minus native MAE +1.159 (+38.6%)
+austin      native: MAE 0.118 RMSE 1.092 TV 0.6152 | scale-matched (paper): MAE 0.120 RMSE 1.095 | matched minus native MAE +0.002 (+2.0%)

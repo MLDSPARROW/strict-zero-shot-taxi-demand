@@ -24,7 +24,7 @@ AREA = {"chicago": area(f"{FEAT}/region_static_chicago.npz"), "nyc": area(f"{FEA
         "dc_cluster": area(f"{MC}/region_static_dc_cluster.npz"), "austin": area(f"{MC}/region_static_austin.npz")}
 HELP = {"chicago": ["nyc", "sf"], "nyc": ["chicago", "sf"], "sf": ["chicago", "nyc"], "dc": ["chicago", "nyc", "sf"],
         "sf_zcta": ["chicago", "nyc"], "dc_cluster": ["chicago", "nyc", "sf"], "austin": ["chicago", "nyc", "sf"]}
-NAME = {"chicago": "Chicago", "nyc": "NYC", "sf": "SF", "dc": "DC", "sf_zcta": "SF zip-code areas", "dc_cluster": "DC clusters", "austin": "Austin"}
+NAME = {"chicago": "Chicago", "nyc": "NYC", "sf": "SF", "dc": "DC", "sf_zcta": "SF ZIP-code areas", "dc_cluster": "DC clusters", "austin": "Austin"}
 
 rows = {}                                                                    # case -> (MAE_N, MAE_M, diff, lo, hi)
 txt = open(f"{R}/control_eval.txt", encoding="utf-8").read()
@@ -68,13 +68,15 @@ os.makedirs(R, exist_ok=True); open(f"{R}/scale_gain.txt", "w", encoding="utf-8"
 fig, axs = plt.subplots(1, 2, figsize=(7.2, 3.0), gridspec_kw={"wspace": 0.28}, sharey=True)
 OFF = {"chicago": (-6, 6, "right"), "nyc": (6, 4, "left"), "dc": (6, 5, "left"), "sf_zcta": (-6, 7, "right"), "dc_cluster": (6, 6, "left"), "austin": (6, -10, "left")}
 for ax, key, xl, title in ((axs[0], "finest", "Target median region area ÷ area of the finest share helper", "(a) finest helper"),
-                           (axs[1], "gm", "Same ratio, geometric mean over the merged helpers", "(b) all merged helpers")):
+                           (axs[1], "gm", "Size gap, geometric mean over the merged helpers", "(b) all merged helpers")):
     ax.axhline(0, color=GREY, lw=0.6, zorder=0)
     if key == "finest": ax.axvline(1, color=GREY, lw=0.8, ls=(0, (4, 3)), zorder=0)
     for t in table:
         x = t[key]
         ax.plot([x, x], [t["lo"], t["hi"]], color=BLUE, lw=1.0, zorder=2); ax.plot(x, t["g"], "o", ms=6, color=BLUE, mec="white", mew=0.8, zorder=3)
-        dx, dy, ha = OFF[t["case"]]; ax.annotate(NAME[t["case"]], (x, t["g"]), xytext=(dx, dy), textcoords="offset points", ha=ha, va="center", fontsize=8, color=INK)
+        dx, dy, ha = OFF[t["case"]]
+        if key == "gm" and t["case"] == "sf_zcta": dx, dy, ha = 0, 17, "center"
+        ax.annotate(NAME[t["case"]], (x, t["g"]), xytext=(dx, dy), textcoords="offset points", ha=ha, va="center", fontsize=8, color=INK)
     if key == "finest":
         ax.plot(sf_fin, 0, "o", ms=6, mfc="white", mec=GREY, mew=1.0, zorder=3); ax.annotate("SF (no finer helper)", (sf_fin, 0), xytext=(-2, -13), textcoords="offset points", ha="left", fontsize=8, color=INK)
         ax.text(1.06, ax.get_ylim()[1] * 0.0 + 14.6, "helpers merged →", fontsize=7.5, color=GREY, va="top")

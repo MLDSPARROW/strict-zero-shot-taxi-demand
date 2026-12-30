@@ -1,0 +1,37 @@
+S0: heterogeneity statistic (PROTOCOL_V20). dS > 0 means scale matching should reduce the aggregation error.
+
+nyc_for_chicago: 10 partitions rebuilt, 10 of 10 match the saved block areas
+sf_for_chicago: 10 partitions rebuilt, 10 of 10 match the saved block areas
+Chicago      g0 helper loss 4.7770 | target zones: mean J 0.2577, mean D 4.392 | helper zones mean J N 0.2120 M 0.3195 | S_N 0.00559 S_M 0.00730 dS -0.00171 | S_D N 1.8782 M 0.3346 dS_D +1.5436
+
+dc_cluster: membership rebuilt, 44 units, max area difference vs archived 0.00e+00 km2 -> OK
+nyc_for_dc_cluster: 10 partitions rebuilt, 10 of 10 match the saved block areas
+sf_for_dc_cluster: 10 partitions rebuilt, 10 of 10 match the saved block areas
+DC clusters  g0 helper loss 4.3876 | target zones: mean J 0.8869, mean D 7.796 | helper zones mean J N 0.3960 M 0.4341 | S_N 0.10995 S_M 0.18127 dS -0.07133 | S_D N 1.9427 M 4.7922 dS_D -2.8494
+
+sf_for_nyc: 10 partitions rebuilt, 10 of 10 match the saved block areas
+NYC          g0 helper loss 4.1181 | target zones: mean J 0.4559, mean D 4.140 | helper zones mean J N 0.6010 M 1.0082 | S_N 0.03232 S_M 0.06575 dS -0.03343 | S_D N 4.5234 M 9.6383 dS_D -5.1149
+
+austin grid built: zone area check median 1.000 (min 1.000)
+sf_for_austin: 10 partitions rebuilt, 10 of 10 match the saved block areas
+Austin       g0 helper loss 4.3854 | target zones: mean J 0.1600, mean D 1.538 | helper zones mean J N 0.4202 M 0.6202 | S_N 0.04227 S_M 0.04460 dS -0.00233 | S_D N 1.0991 M 1.3119 dS_D -0.2127
+
+sf_zcta: membership rebuilt, 26 units, max area difference vs archived 0.00e+00 km2 -> OK
+nyc_for_sf_zcta: 10 partitions rebuilt, 10 of 10 match the saved block areas
+SF ZIP       g0 helper loss 3.8830 | target zones: mean J 1.0644, mean D 8.400 | helper zones mean J N 0.4221 M 0.4822 | S_N 0.08984 S_M 0.08773 dS +0.00211 | S_D N 4.1875 M 5.7901 dS_D -1.6027
+
+sf_for_dc: 10 partitions rebuilt, 10 of 10 match the saved block areas
+DC tracts    g0 helper loss 4.3876 | target zones: mean J 0.6786, mean D 6.270 | helper zones mean J N 0.3960 M 0.5293 | S_N 0.13401 S_M 0.14476 dS -0.01075 | S_D N 5.0920 M 6.2086 dS_D -1.1166
+
+===== READING (descriptive; six cases cannot decide anything) =====
+case          gain % area ratio  dS (model)  dS_D (dispersion)
+Chicago        11.32      20.97    -0.00171            +1.5436
+DC clusters     4.32       9.69    -0.07133            -2.8494
+NYC             1.96       6.07    -0.03343            -5.1149
+Austin          0.57       3.02    -0.00233            -0.2127
+SF ZIP          4.06       2.20    +0.00211            -1.6027
+DC tracts       1.47       1.47    -0.01075            -1.1166
+   Spearman rho with gain: area ratio           +0.71   positive in 6 of 6
+   Spearman rho with gain: dS (model-based)     +0.09   positive in 1 of 6
+   Spearman rho with gain: dS_D (model-free)    +0.03   positive in 1 of 6
+Protocol reading (primary dS): NOT SUPPORTIVE (needs dS > 0 in >= 5 of 6 and rho >= +0.71)

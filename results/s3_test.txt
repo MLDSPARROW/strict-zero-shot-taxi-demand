@@ -1,0 +1,73 @@
+S3 AGGREGATION TEST (PROTOCOL_V21 + Amendment 1). TV = demand-weighted share error per slot (DC hourly sums of predicted
+half-hour counts). DIRECT = learned allocator applied to the zoning's own features; FTS = applied to tracts, summed.
+Delta = (TV_direct - TV_FTS) / TV_direct. Incons = Tt-weighted mean TV(p_direct, p_FTS) (no target data). Ratio = TV / best fixed rule.
+
+[sf] official sf_zcta: 26 zones; tract trips summed vs official file, max abs difference per zone-slot = 0 -> compatible
+
+[sf] per level (mean over 5 nested families; tracts and official shown alone)
+   zoning        K    food  jobs+r  xgbDIR  xgbFTS  neuFTS   Delta  absDiff  Incons ratioDIR ratioFTS ratioNEU
+   tracts      243  0.6205  0.6446  0.6705  0.6705  0.6419    0.0%   0.0000  0.0000    1.081    1.081    1.034
+   R/2         122  0.4483  0.4927  0.5093  0.5107  0.4819   -0.4%  -0.0015  0.2606    1.136    1.139    1.075
+   R/4          61  0.3594  0.3988  0.4373  0.4459  0.4020   -2.2%  -0.0087  0.2589    1.217    1.241    1.119
+   R/8          30  0.2518  0.2971  0.3606  0.3231  0.2915   10.1%   0.0376  0.2676    1.432    1.283    1.158
+   R/16         15  0.1901  0.2238  0.3562  0.2520  0.2273   26.4%   0.1042  0.2743    1.880    1.330    1.200
+   official     26  0.2955  0.3221  0.4591  0.3710  0.3429   19.2%   0.0881  0.2903    1.554    1.255    1.160
+   official extra: neural DIRECT M TV 0.4755 (strict 3.443 / 6.262), DIRECT N 0.4934, neural FTS 0.3429 (strict 2.606 / 4.463), Chi 0.2955 (strict 2.382 / 3.929), food strict 2.382 / 3.929
+   S3 statistic at R/8: mean Delta = 10.1% (95% block-bootstrap interval 9.7% to 10.5%)
+   S3 statistic at R/16: mean Delta = 26.4% (95% block-bootstrap interval 25.9% to 26.9%)
+      sf_L1_f0     K=122 food 0.4518 jr 0.4928 xgbDIR 0.4856 xgbFTS 0.5095 neuFTS 0.4811 incons 0.2186
+      sf_L1_f1     K=122 food 0.4503 jr 0.4926 xgbDIR 0.5129 xgbFTS 0.5104 neuFTS 0.4820 incons 0.2753
+      sf_L1_f2     K=122 food 0.4551 jr 0.5037 xgbDIR 0.5299 xgbFTS 0.5125 neuFTS 0.4889 incons 0.2737
+      sf_L1_f3     K=122 food 0.4442 jr 0.4821 xgbDIR 0.5275 xgbFTS 0.5023 neuFTS 0.4712 incons 0.2607
+      sf_L1_f4     K=122 food 0.4399 jr 0.4922 xgbDIR 0.4903 xgbFTS 0.5190 neuFTS 0.4865 incons 0.2750
+      sf_L2_f0     K= 61 food 0.3585 jr 0.4000 xgbDIR 0.4467 xgbFTS 0.4564 neuFTS 0.4042 incons 0.2732
+      sf_L2_f1     K= 61 food 0.3643 jr 0.4110 xgbDIR 0.4565 xgbFTS 0.4577 neuFTS 0.4123 incons 0.3560
+      sf_L2_f2     K= 61 food 0.3518 jr 0.3758 xgbDIR 0.4511 xgbFTS 0.4204 neuFTS 0.3891 incons 0.2175
+      sf_L2_f3     K= 61 food 0.3663 jr 0.4019 xgbDIR 0.4175 xgbFTS 0.4510 neuFTS 0.4001 incons 0.1954
+      sf_L2_f4     K= 61 food 0.3561 jr 0.4051 xgbDIR 0.4146 xgbFTS 0.4442 neuFTS 0.4043 incons 0.2524
+      sf_L3_f0     K= 30 food 0.2455 jr 0.3204 xgbDIR 0.3305 xgbFTS 0.3291 neuFTS 0.2834 incons 0.2888
+      sf_L3_f1     K= 30 food 0.2591 jr 0.3190 xgbDIR 0.3767 xgbFTS 0.3251 neuFTS 0.2947 incons 0.2004
+      sf_L3_f2     K= 30 food 0.2498 jr 0.2620 xgbDIR 0.3927 xgbFTS 0.2878 neuFTS 0.2837 incons 0.3407
+      sf_L3_f3     K= 30 food 0.2518 jr 0.2516 xgbDIR 0.3226 xgbFTS 0.2848 neuFTS 0.2586 incons 0.2299
+      sf_L3_f4     K= 30 food 0.2528 jr 0.3325 xgbDIR 0.3808 xgbFTS 0.3887 neuFTS 0.3370 incons 0.2783
+      sf_L4_f0     K= 15 food 0.1913 jr 0.2490 xgbDIR 0.2653 xgbFTS 0.2927 neuFTS 0.2310 incons 0.1752
+      sf_L4_f1     K= 15 food 0.1847 jr 0.2756 xgbDIR 0.3431 xgbFTS 0.2887 neuFTS 0.2661 incons 0.3420
+      sf_L4_f2     K= 15 food 0.1953 jr 0.1921 xgbDIR 0.3942 xgbFTS 0.2273 neuFTS 0.2005 incons 0.2744
+      sf_L4_f3     K= 15 food 0.1950 jr 0.2067 xgbDIR 0.3888 xgbFTS 0.2223 neuFTS 0.2155 incons 0.3439
+      sf_L4_f4     K= 15 food 0.1841 jr 0.1954 xgbDIR 0.3896 xgbFTS 0.2288 neuFTS 0.2232 incons 0.2360
+[dc] official dc_cluster: 44 zones; tract trips summed vs official file, max abs difference per zone-slot = 0 -> compatible
+
+[dc] per level (mean over 5 nested families; tracts and official shown alone)
+   zoning        K    food  jobs+r  xgbDIR  xgbFTS  neuFTS   Delta  absDiff  Incons ratioDIR ratioFTS ratioNEU
+   tracts      206  0.5596  0.5186  0.6169  0.6169  0.5724    0.0%   0.0000  0.0000    1.190    1.190    1.104
+   R/2         103  0.4523  0.4054  0.5070  0.4870  0.4694    4.0%   0.0200  0.1763    1.251    1.201    1.158
+   R/4          52  0.3672  0.3186  0.4166  0.3800  0.3575    8.7%   0.0366  0.2030    1.308    1.193    1.122
+   R/8          26  0.2912  0.2484  0.3131  0.3001  0.2840    3.7%   0.0129  0.1807    1.260    1.208    1.143
+   R/16         13  0.2377  0.1955  0.2858  0.2443  0.2358   13.2%   0.0414  0.2520    1.462    1.250    1.206
+   official     44  0.3727  0.3211  0.3979  0.3532  0.3920   11.2%   0.0447  0.1816    1.239    1.100    1.221
+   official extra: neural DIRECT M TV 0.4366 (strict 3.181 / 7.998), DIRECT N 0.4653, neural FTS 0.3920 (strict 2.959 / 7.244), Chi 0.3727 (strict 2.919 / 6.186), food strict 2.919 / 6.186
+   S3 statistic at R/8: mean Delta = 3.7% (95% block-bootstrap interval 2.2% to 4.9%)
+   S3 statistic at R/16: mean Delta = 13.2% (95% block-bootstrap interval 8.9% to 16.9%)
+      dc_L1_f0     K=103 food 0.4520 jr 0.4075 xgbDIR 0.5141 xgbFTS 0.4814 neuFTS 0.4736 incons 0.1698
+      dc_L1_f1     K=103 food 0.4484 jr 0.3946 xgbDIR 0.5021 xgbFTS 0.4813 neuFTS 0.4610 incons 0.1660
+      dc_L1_f2     K=103 food 0.4567 jr 0.4047 xgbDIR 0.4964 xgbFTS 0.4693 neuFTS 0.4734 incons 0.1723
+      dc_L1_f3     K=103 food 0.4487 jr 0.4111 xgbDIR 0.5216 xgbFTS 0.5185 neuFTS 0.4674 incons 0.1863
+      dc_L1_f4     K=103 food 0.4559 jr 0.4091 xgbDIR 0.5007 xgbFTS 0.4844 neuFTS 0.4718 incons 0.1871
+      dc_L2_f0     K= 52 food 0.3746 jr 0.3303 xgbDIR 0.4183 xgbFTS 0.4087 neuFTS 0.3851 incons 0.1823
+      dc_L2_f1     K= 52 food 0.3625 jr 0.3089 xgbDIR 0.4101 xgbFTS 0.3698 neuFTS 0.3384 incons 0.1928
+      dc_L2_f2     K= 52 food 0.3773 jr 0.3153 xgbDIR 0.4084 xgbFTS 0.3776 neuFTS 0.3460 incons 0.2038
+      dc_L2_f3     K= 52 food 0.3532 jr 0.3344 xgbDIR 0.4162 xgbFTS 0.3872 neuFTS 0.3844 incons 0.2013
+      dc_L2_f4     K= 52 food 0.3684 jr 0.3043 xgbDIR 0.4302 xgbFTS 0.3566 neuFTS 0.3335 incons 0.2349
+      dc_L3_f0     K= 26 food 0.2912 jr 0.2521 xgbDIR 0.3298 xgbFTS 0.3002 neuFTS 0.2844 incons 0.1883
+      dc_L3_f1     K= 26 food 0.2917 jr 0.2352 xgbDIR 0.2791 xgbFTS 0.2956 neuFTS 0.2664 incons 0.1848
+      dc_L3_f2     K= 26 food 0.2962 jr 0.2339 xgbDIR 0.3254 xgbFTS 0.2919 neuFTS 0.2677 incons 0.1939
+      dc_L3_f3     K= 26 food 0.2915 jr 0.2857 xgbDIR 0.3522 xgbFTS 0.3341 neuFTS 0.3375 incons 0.1467
+      dc_L3_f4     K= 26 food 0.2856 jr 0.2352 xgbDIR 0.2787 xgbFTS 0.2788 neuFTS 0.2641 incons 0.1901
+      dc_L4_f0     K= 13 food 0.2394 jr 0.1997 xgbDIR 0.3137 xgbFTS 0.2523 neuFTS 0.2503 incons 0.3167
+      dc_L4_f1     K= 13 food 0.2523 jr 0.1982 xgbDIR 0.2502 xgbFTS 0.2608 neuFTS 0.2394 incons 0.2075
+      dc_L4_f2     K= 13 food 0.2610 jr 0.1943 xgbDIR 0.2546 xgbFTS 0.2492 neuFTS 0.2382 incons 0.2294
+      dc_L4_f3     K= 13 food 0.2158 jr 0.2052 xgbDIR 0.2805 xgbFTS 0.2298 neuFTS 0.2364 incons 0.2629
+      dc_L4_f4     K= 13 food 0.2199 jr 0.1800 xgbDIR 0.3298 xgbFTS 0.2296 neuFTS 0.2147 incons 0.2437
+
+S3 READING (fixed rule: mean Delta >= 5% at R/8 and R/16 in both cities): NOT PRESENT by the fixed rule
+   sf R/8: 10.1%, sf R/16: 26.4%, dc R/8: 3.7%, dc R/16: 13.2%

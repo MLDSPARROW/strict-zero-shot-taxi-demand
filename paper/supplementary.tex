@@ -1,0 +1,782 @@
+\documentclass[preprint,12pt,authoryear]{elsarticle}
+
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit}
+\usepackage{siunitx}
+\usepackage{microtype}
+\emergencystretch=1.5em
+\sisetup{group-separator={,},group-minimum-digits=4}
+
+\journal{Journal of Transport Geography}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theequation}{S\arabic{equation}}
+
+
+\begin{document}
+
+\begin{frontmatter}
+\title{Supplementary material for: How zoning shapes the zero-shot transfer of taxi demand estimates across cities}
+\author{Milad Ghalejughi}
+\affiliation{organization={Sydney Polytechnic Institute},
+            city={Sydney},
+            postcode={2000},
+            state={NSW},
+            country={Australia}}
+\end{frontmatter}
+
+This supplement reports the results and details that are summarised in the main text. Unless stated otherwise, all results are zero-shot, use the level and rhythm of the main text and are scored with the metrics and the 7-day block bootstrap described in Section~5.2 of the main text. The final method is the neural allocator of Section~4.2 of the main text, the average of the heads eh and eo over ten runs each.
+
+\section{Development targets: components of the neural allocator}
+\label{sup:dev}
+
+Table~\ref{tab:main} reports the zero-shot results for the development targets, and Fig.~\ref{fig:steps} shows the contribution of each component. For Chicago, the final method attains an MAE of 1.83, with a 95\% confidence interval from 1.74 to 1.91, and an RMSE of 5.21, with an interval from 4.91 to 5.48. Compared with the base allocator, the mean daily MAE difference is $-0.85$, with an interval from $-1.02$ to $-0.70$, the final method is better on 95\% of days and $d_z$ is $-1.31$. The ten single runs reach a mean MAE of 1.98 with a standard deviation of 0.07 and a mean RMSE of 5.98 with a standard deviation of 0.52, and the ensemble is more accurate than every single run.
+
+
+
+For New York City, the final method attains an MAE of 7.45, with an interval from 6.90 to 8.04, and an RMSE of 17.59, with an interval from 16.54 to 18.81, and the ten single runs reach a mean MAE of 7.52 with a standard deviation of 0.44 and a mean RMSE of 17.83 with a standard deviation of 0.58. It improves on the base allocator on every day in terms of MAE, with a mean difference of $-0.39$ and an interval from $-0.44$ to $-0.34$. However, the scale-matched XGBoost allocator is more accurate for New York City, with an MAE of 6.29 and an RMSE of 16.95, as shown in Table~\ref{tab:main} and Section~\ref{sup:xgb}. Among the baselines and the reimplemented allocation of Chi et al., all of which use no taxi data of the target city, the final method has the lowest MAE and RMSE in both development cities, and in New York City the scale-matched XGBoost allocator is lower still.
+
+
+
+Each step of the method was also tested separately with the mean daily MAE difference between ten-run ensembles and its block-bootstrap interval. Scale matching with one partition lowered the MAE of head eh in both cities, by $-0.39$ with an interval from $-0.49$ to $-0.30$ for Chicago and by $-0.64$ with an interval from $-0.70$ to $-0.58$ for New York City, while for head eo it lowered the MAE for Chicago by $-0.10$, with an interval from $-0.15$ to $-0.05$, and raised it for New York City by $+0.33$, with an interval from $+0.29$ to $+0.37$. Ten partitions instead of one did not change head eh in either city, and for head eo they lowered the MAE for Chicago by $-0.11$, with an interval from $-0.12$ to $-0.09$, and raised it for New York City by $+0.09$, with an interval from $+0.08$ to $+0.09$. For Chicago, single runs on ten partitions beat the paired runs on one partition in only 2 of 10 cases for each head, so that the gain comes from the diversity of the ensemble. The average of the two heads lies between the two heads in both cities, which avoids selecting a head for each target.
+
+
+
+\begin{table}[!htbp]
+\centering
+\caption{Zero-shot results for the development targets, with MAE and RMSE in trips per region per 30-minute slot. Model rows are ten-run ensembles, except for the XGBoost allocator with native helpers, which is a single model. The allocation of Chi et al. is our reimplementation with native helpers and ten runs. The XGBoost allocator with scale-matched helpers is our second allocator, with ten runs. December was not evaluated for the last two kinds of rows. All rows use no taxi data of the target city.}
+\label{tab:main}
+\footnotesize
+\begin{tabular}{lcccc}
+\toprule
+& \multicolumn{2}{c}{Full year} & \multicolumn{2}{c}{December} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Method & MAE & RMSE & MAE & RMSE \\
+\midrule
+\multicolumn{5}{l}{\emph{Chicago, 77 community areas}} \\
+\midrule
+Uniform & 4.06 & 10.53 & 5.24 & 13.67 \\
+Gravity & 2.40 & 8.04 & 2.81 & 9.17 \\
+XGBoost allocator, native helpers & 2.76 & 7.44 & 3.45 & 9.39 \\
+Chi et al. allocation, reimplemented & 2.71 & 7.88 & not run & not run \\
+\midrule
+Base joint allocator & 2.68 & 7.13 & 3.50 & 9.49 \\
+With airport branch, eh & 2.40 & 6.02 & 3.19 & 8.39 \\
+With area offset, eo & 2.00 & 5.53 & 2.64 & 7.74 \\
+eh, scale-matched, 1 partition & 2.02 & 6.00 & 2.45 & 7.30 \\
+eo, scale-matched, 1 partition & 1.91 & 5.38 & 2.34 & 6.75 \\
+eh, scale-matched, 10 partitions & 2.01 & 6.33 & 2.31 & 7.26 \\
+eo, scale-matched, 10 partitions & \textbf{1.80} & \textbf{4.83} & 2.24 & \textbf{6.27} \\
+\midrule
+\textbf{Final, average of both heads} & 1.83 & 5.21 & \textbf{2.18} & 6.31 \\
+\midrule
+XGBoost allocator, scale-matched helpers & 2.45 & 6.99 & not run & not run \\
+\midrule
+\multicolumn{5}{l}{\emph{NYC, 263 taxi zones}} \\
+\midrule
+Uniform & 10.03 & 20.29 & 12.78 & 24.54 \\
+Gravity & 7.69 & 18.06 & 9.76 & 21.95 \\
+XGBoost allocator, native helpers & 8.06 & 18.48 & 10.31 & 22.37 \\
+Chi et al. allocation, reimplemented & 8.75 & 19.42 & not run & not run \\
+\midrule
+Base joint allocator & 7.84 & 17.96 & 9.96 & 21.71 \\
+With airport branch, eh & 7.60 & 18.16 & 9.52 & 21.43 \\
+With area offset, eo & 7.76 & 18.32 & 9.86 & 22.06 \\
+eh, scale-matched, 1 partition & 6.96 & 17.43 & \textbf{8.65} & 20.56 \\
+eo, scale-matched, 1 partition & 8.08 & 18.73 & 10.35 & 22.80 \\
+eh, scale-matched, 10 partitions & 6.96 & 17.28 & 8.69 & \textbf{20.40} \\
+eo, scale-matched, 10 partitions & 8.17 & 18.72 & 10.50 & 22.71 \\
+\midrule
+\textbf{Final, average of both heads} & 7.45 & 17.59 & 9.44 & 21.02 \\
+\midrule
+XGBoost allocator, scale-matched helpers & \textbf{6.29} & \textbf{16.95} & not run & not run \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_steps.pdf}
+\caption{Zero-shot MAE and RMSE for the development targets over the full year 2021 as components are added. The values are those of Table~\ref{tab:main}.}
+\label{fig:steps}
+\end{figure}
+
+
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_week.pdf}
+\caption{Observed and zero-shot predicted pickups per 30 minutes from 4 to 10 October 2021, for the whole city at the top and for the busiest downtown region at the bottom.}
+\label{fig:week}
+\end{figure}
+
+
+
+Fig.~\ref{fig:week} shows that the daily pattern of the whole city is reproduced in both cities and that the Chicago Loop is tracked closely, while the peaks of Midtown Manhattan are substantially under-predicted.
+
+
+
+Table~\ref{tab:alloc} evaluates the shares alone. For Chicago, the final method has the lowest share error and Jensen-Shannon divergence and recovers 8 of the 10 busiest regions. For New York City, it has the lowest share error and divergence and the highest rank correlation of annual region totals, but it recovers only 2 of the 10 busiest zones, compared with 3 for the base allocator.
+
+
+
+\begin{table}[t]
+\centering
+\caption{Allocation-only metrics over the full year, namely the mean absolute share error, the mean Jensen-Shannon divergence per slot, the Spearman correlation of annual region totals and the recall of the ten busiest regions.}
+\label{tab:alloc}
+\small
+\resizebox{\textwidth}{!}{\begin{tabular}{llcccc}
+\toprule
+Target & Allocation & Share MAE & JS divergence & Spearman & Top-10 recall \\
+\midrule
+\multirow{2}{*}{Chicago} & Base joint allocator & 0.01317 & 0.2300 & \textbf{0.601} & 0.6 \\
+ & Final & \textbf{0.00953} & \textbf{0.1420} & 0.597 & \textbf{0.8} \\
+\midrule
+\multirow{2}{*}{NYC} & Base joint allocator & 0.00466 & 0.2937 & 0.760 & \textbf{0.3} \\
+ & Final & \textbf{0.00444} & \textbf{0.2690} & \textbf{0.811} & 0.2 \\
+\midrule
+\multirow{2}{*}{San Francisco} & Base joint allocator & 0.00602 & 0.4159 & 0.548 & 0.1 \\
+ & Final & \textbf{0.00558} & \textbf{0.3771} & \textbf{0.578} & \textbf{0.3} \\
+\midrule
+\multirow{2}{*}{Washington, DC} & Base joint allocator & \textbf{0.00644} & 0.3513 & 0.535 & 0.5 \\
+ & Final & 0.00648 & \textbf{0.3472} & \textbf{0.555} & \textbf{0.6} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+
+When only the first $k$ partitions are used, the MAE and RMSE for Chicago are 1.98 and 5.99 for $k=1$, 1.81 and 5.02 for $k=2$, 1.80 and 5.03 for $k=5$ and 1.83 and 5.21 for $k=10$, while for New York City they are 7.93 and 18.39, 7.89 and 18.12, 7.49 and 17.60, and 7.45 and 17.59. The benefit of partition diversity is therefore largely obtained with two to five partitions for Chicago and with five for New York City, although $k=10$ was fixed in advance. For New York City, one partition gives 7.93 and 18.39, which is less accurate than native helpers with 7.60 and 17.91, as shown in Table~\ref{tab:control}, so that the gain of scale matching in this city appears only when several partitions are averaged. For the rhythm, the per-slot error of the predicted city total is 23.9\% for Chicago and 26.2\% for New York City with the same-year month factor, 37.6\% and 30.9\% without a month factor, and 29.3\% and 24.0\% with a month factor pooled over all share helpers regardless of their year. Without a month factor, the MAE of the final method rises to 2.03 for Chicago and 7.59 for New York City, and with the pooled factor it is 1.90 and 7.49.
+
+\section{Scale-matched transfer: re-aggregations and controls}
+\label{sup:scale}
+
+Table~\ref{tab:k} lists the re-aggregations of the share helpers, and Fig.~\ref{fig:scale} illustrates them for the Chicago target.
+
+
+
+\begin{table}[t]
+\centering
+\caption{Re-aggregation of the share helpers, given as the number of regions and blocks and the median block area of partition 1.}
+\label{tab:k}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+Target and median area & Share helpers & Re-aggregated helpers & Helpers at native scale \\
+\midrule
+Chicago, 7.39\,km$^2$ & NYC, San Francisco & NYC 263$\to$101, 7.32\,km$^2$; SF 243$\to$21, 8.12\,km$^2$ & none \\
+NYC, 2.14\,km$^2$ & Chicago, San Francisco & SF 243$\to$60, 2.23\,km$^2$ & Chicago \\
+San Francisco, 0.35\,km$^2$ & Chicago, NYC & none & Chicago, NYC \\
+Washington, DC, 0.52\,km$^2$ & Chicago, NYC, San Francisco & SF 243$\to$181, 0.52\,km$^2$ & Chicago, NYC \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_scale.pdf}
+\caption{Scale-matched re-aggregation of the helper cities for the Chicago target, shown for partition 1 of 10. The colours only distinguish regions or blocks.}
+\label{fig:scale}
+\end{figure}
+
+
+
+\subsection{Aggregation control and block size}
+
+
+
+To test whether the gain of scale matching is due to matching the area of the target or to merging helper regions as such, the final method was retrained with three control representations of the merged helpers, which were fixed before the runs. In condition R, the helper regions are assigned at random to the same number of blocks as in the proposed method, so that the amount of merging is the same but the blocks are not spatially coherent. In conditions H and D, area-weighted $k$-means is used as in the proposed method, but the number of blocks is chosen so that the median block area is about half or about twice the median region area of the target. All conditions, including the proposed one, which is denoted by M, were run with ten partitions and both heads on the same Kaggle CPU workers, and the proposed condition reproduced the earlier runs closely, with an MAE of 1.82 instead of 1.83 for Chicago and of 7.45 for New York City. The results are given in Table~\ref{tab:control}.
+
+
+
+Random grouping was clearly worse than the proposed method in both cities, with mean daily MAE differences of $+0.95$, with an interval from $+0.78$ to $+1.14$, for Chicago and $+1.39$, with an interval from $+1.27$ to $+1.52$, for New York City, and it was also worse than the native helpers. The gain of scale matching is therefore not explained by merging or smoothing as such, and it requires spatially coherent blocks. However, the exact match of the median area was not critical. Blocks of half the target area, which are condition H with $q=0.5$ in Table~\ref{tab:sweep}, gave almost the same MAE as the proposed blocks in both cities and, for Chicago, a lower RMSE, 4.59 compared with 5.14, whereas blocks of twice the target area, which are condition D with $q=2$, were worse for Chicago and better for New York City. The reading rule that was fixed in advance, namely that M must be better than R, H and D for both targets, is therefore not met. The results support spatially coherent re-aggregation of fine helpers to a scale comparable with that of the target, but they do not show that the median area of the target is the best choice of scale.
+
+
+
+To describe the dependence on block size more completely, a block-size sweep was run with the plan fixed in advance that all values would be reported and that the method keeps $q=1$. Here $q$ is the goal median block area divided by the median region area of the target, and the values 0.25, 0.75, 1.5 and 4 were added to the conditions H, M and D, which correspond to $q$ equal to 0.5, 1 and 2. At $q=0.25$, New York City as a helper of Chicago remains at its native scale, because its regions are already larger than the goal area. The results are given in Table~\ref{tab:sweep} and Fig.~\ref{fig:sweep}. In both cities, $q=0.25$ and $q=4$ give a higher MAE than $q=1$. For Chicago the lowest MAE is obtained at $q=1$, and every other value except $q=0.5$ is worse with an interval that excludes zero, whereas for New York City the lowest MAE is obtained at $q=1.5$, with a difference of $-0.24$ and an interval from $-0.27$ to $-0.22$ relative to $q=1$. For Chicago, blocks of 1.5 or 2 times the target area lose most of the gain over the native helpers. The sweep therefore shows that the benefit depends on the block size, that very small and very large blocks lose most of it, and that the best block size differs between cities, lying between half and the full target area for Chicago and between the full and twice the target area for New York City.
+
+
+
+\begin{table}[!htbp]
+\centering
+\caption{Block-size sweep for the development targets, with the final method and ten runs per head on Kaggle CPU workers. The scale ratio $q$ is the goal median block area divided by the median region area of the target. The difference is the mean daily MAE difference to $q=1$ with its 95\% block-bootstrap interval, where negative values mean a lower error than $q=1$. The single-run values are the mean and standard deviation of the MAE over the ten single runs.}
+\label{tab:sweep}
+\small
+\vspace{4pt}
+\begin{tabular}{lccc}
+\toprule
+Scale ratio $q$ & MAE / RMSE & Single runs & Difference to $q=1$ \\
+\midrule
+\multicolumn{4}{l}{\emph{Chicago}} \\
+\midrule
+Native helpers & 2.05 / 5.23 & 2.20 $\pm$ 0.19 &  \\
+0.25 & 1.97 / 5.24 & 2.06 $\pm$ 0.09 & $+0.15$ [$+0.09$, $+0.22$] \\
+0.5 & 1.85 / \textbf{4.59} & 1.99 $\pm$ 0.09 & $+0.03$ [$-0.00$, $+0.08$] \\
+0.75 & 1.85 / 4.96 & 2.03 $\pm$ 0.15 & $+0.03$ [$+0.01$, $+0.05$] \\
+1, proposed & \textbf{1.82} / 5.14 & 1.95 $\pm$ 0.06 &  \\
+1.5 & 2.00 / 6.56 & 2.23 $\pm$ 0.27 & $+0.18$ [$+0.15$, $+0.21$] \\
+2 & 2.04 / 5.91 & 2.19 $\pm$ 0.12 & $+0.22$ [$+0.18$, $+0.26$] \\
+4 & 2.08 / 5.54 & 2.30 $\pm$ 0.18 & $+0.26$ [$+0.21$, $+0.31$] \\
+\midrule
+\multicolumn{4}{l}{\emph{NYC}} \\
+\midrule
+Native helpers & 7.60 / 17.91 & 7.64 $\pm$ 0.18 &  \\
+0.25 & 7.68 / 18.16 & 7.74 $\pm$ 0.38 & $+0.23$ [$+0.20$, $+0.26$] \\
+0.5 & 7.47 / 17.71 & 7.54 $\pm$ 0.36 & $+0.02$ [$+0.00$, $+0.03$] \\
+0.75 & 7.54 / 17.81 & 7.62 $\pm$ 0.33 & $+0.09$ [$+0.08$, $+0.11$] \\
+1, proposed & 7.45 / 17.55 & 7.52 $\pm$ 0.49 &  \\
+1.5 & \textbf{7.21} / \textbf{17.04} & 7.26 $\pm$ 0.36 & $-0.24$ [$-0.27$, $-0.22$] \\
+2 & 7.37 / 17.24 & 7.43 $\pm$ 0.32 & $-0.08$ [$-0.09$, $-0.06$] \\
+4 & 7.75 / 17.75 & 7.80 $\pm$ 0.30 & $+0.30$ [$+0.28$, $+0.32$] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_sweep.pdf}
+\caption{Zero-shot MAE and RMSE of the final method against the scale ratio $q$ of the helper blocks, for Chicago at the top and New York City at the bottom. The line with points is the ten-run ensemble, the band shows the mean plus or minus one standard deviation of the ten single runs, the dashed line marks the native helpers and the vertical line marks the proposed value $q=1$.}
+\label{fig:sweep}
+\end{figure}
+
+
+
+The sweep was repeated for the held-out Washington, DC, with the plan fixed before the helper blocks were built. San Francisco is the only helper that can be merged, and the values $q=0.25$ and $q=0.5$ give goal areas below the native median area of its tracts, so that they coincide with native helpers. The runs used five partitions per head on a laptop CPU, so that the values differ slightly from those with ten runs in Table~\ref{tab:coarse}. Table~\ref{tab:sweepdc} shows that the lowest MAE is obtained at $q=1$, the value fixed before the runs, with 0.855 compared with 0.872 for native helpers, and that every other value has a higher MAE with an interval that excludes zero. However, the differences between the block sizes are small, from 0.002 to 0.006 trips per region and hour, which is less than 1\%, whereas native helpers are 2.0\% worse. The RMSE behaves differently, since it is slightly lower for blocks larger than the target regions, 2.64 at $q=2$ and 2.63 at $q=4$ compared with 2.67 at $q=1$. For Washington, DC the sweep therefore confirms that scale matching improves on native helpers and that the median area of the target is a good choice of scale for the MAE, while the error depends little on the block size between 0.75 and 4 times the median area.
+
+
+
+\begin{table}[t]
+\centering
+\caption{Block-size sweep for the held-out Washington, DC at an hourly resolution, with the final method and five runs per head on a laptop CPU. The scale ratio $q$ is the goal median block area divided by the median area of the tracts, and San Francisco is the only helper that can be merged. The values $q=0.25$ and $q=0.5$ coincide with native helpers. The difference is the mean daily MAE difference to $q=1$ with its 95\% block-bootstrap interval, where positive values mean a higher error than $q=1$. The single-run values are the mean and standard deviation of the MAE over the five single runs.}
+\label{tab:sweepdc}
+\small
+\begin{tabular}{lccc}
+\toprule
+Scale ratio $q$ & MAE / RMSE & Single runs & Difference to $q=1$ \\
+\midrule
+Native helpers, $q \le 0.5$ & 0.872 / 2.74 & 0.878 $\pm$ 0.005 & $+0.017$ [$+0.015$, $+0.019$] \\
+0.75 & 0.859 / 2.67 & 0.866 $\pm$ 0.013 & $+0.003$ [$+0.002$, $+0.004$] \\
+1, proposed & \textbf{0.855} / 2.67 & 0.863 $\pm$ 0.009 & \\
+1.5 & 0.857 / 2.67 & 0.867 $\pm$ 0.011 & $+0.002$ [$+0.001$, $+0.002$] \\
+2 & 0.860 / 2.64 & 0.869 $\pm$ 0.011 & $+0.004$ [$+0.004$, $+0.005$] \\
+4 & 0.862 / \textbf{2.63} & 0.869 $\pm$ 0.013 & $+0.006$ [$+0.004$, $+0.009$] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+\begin{table}[!htbp]
+\centering
+\caption{Aggregation control for the development targets, run on the same Kaggle CPU workers. All conditions use the final method with ten partitions and ten runs per head. The difference is the mean daily MAE difference to the proposed condition M with its 95\% block-bootstrap interval, where positive values mean that M is better. The conditions H and D are the rows $q=0.5$ and $q=2$ of Table~\ref{tab:sweep}. The single-run values are the mean and standard deviation of the MAE over the ten single runs.}
+\label{tab:control}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}Xccc}
+\toprule
+Condition & Helper blocks & MAE / RMSE & Single runs & Difference to M \\
+\midrule
+\multicolumn{5}{l}{\emph{Chicago, target median 7.39\,km$^2$}} \\
+\midrule
+N, native helpers & regions & 2.05 / 5.23 & 2.20 $\pm$ 0.19 & $+0.23$ [$+0.15$, $+0.32$] \\
+M, proposed & median area as target & 1.82 / 5.14 & 1.95 $\pm$ 0.06 &  \\
+R, random grouping & same number as M & 2.77 / 8.24 & 2.94 $\pm$ 0.26 & $+0.95$ [$+0.78$, $+1.14$] \\
+\midrule
+\multicolumn{5}{l}{\emph{NYC, target median 2.14\,km$^2$}} \\
+\midrule
+N, native helpers & regions & 7.60 / 17.91 & 7.64 $\pm$ 0.18 & $+0.15$ [$+0.13$, $+0.17$] \\
+M, proposed & median area as target & 7.45 / 17.55 & 7.52 $\pm$ 0.49 &  \\
+R, random grouping & same number as M & 8.84 / 18.97 & 8.90 $\pm$ 0.46 & $+1.39$ [$+1.27$, $+1.52$] \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+
+\subsection{Held-out targets and their coarse versions}
+
+
+
+Table~\ref{tab:heldout} reports the results for the held-out targets, and Fig.~\ref{fig:four} compares all four targets relative to the uniform allocation. Since no helper city has finer regions than San Francisco, scale matching does not apply there, and for Washington, DC only San Francisco is re-aggregated. The final method improves on the base allocator in San Francisco on every day, with a mean MAE difference of $-0.036$ and an interval from $-0.037$ to $-0.036$. The ten single runs vary little, with a mean MAE of 0.49 and a standard deviation of 0.01 in San Francisco and a mean hourly MAE of 0.86 and a standard deviation of 0.01 in Washington, DC. For Washington, DC, the final method has a higher RMSE than the base allocator, 2.66 compared with 2.57, because head eo has an RMSE of 2.77. For both held-out cities, the retrained models reproduce the earlier predictions on every previously scored slot, with a largest absolute share difference of $1.3\times10^{-7}$.
+
+
+
+\begin{table}[t]
+\centering
+\caption{Held-out targets evaluated once with the frozen method over the full year, San Francisco in 2023 at a 30-minute resolution and Washington, DC in 2021 at an hourly resolution.}
+\label{tab:heldout}
+\small
+\resizebox{0.8\textwidth}{!}{\begin{tabular}{lcccc}
+\toprule
+& \multicolumn{2}{c}{San Francisco, 243 tracts} & \multicolumn{2}{c}{Washington, DC, 206 tracts} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Method & MAE & RMSE & MAE & RMSE \\
+\midrule
+Uniform & 0.56 & 1.14 & 0.94 & 2.69 \\
+Base joint allocator & 0.52 & 1.18 & 0.86 & \textbf{2.57} \\
+Head eh & 0.52 & 1.18 & \textbf{0.85} & 2.59 \\
+Head eo & \textbf{0.47} & \textbf{1.06} & 0.87 & 2.77 \\
+\textbf{Final, average of both heads} & 0.48 & 1.08 & 0.86 & 2.66 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_four.pdf}
+\caption{Zero-shot errors of the base allocator, the XGBoost allocator with scale-matched helpers and the final method for all four targets, relative to the uniform allocation, where lower values are better. Chicago and New York City are development targets, and San Francisco and Washington, DC are held-out targets that were evaluated once.}
+\label{fig:four}
+\end{figure}
+
+
+
+The held-out results leave open whether scale matching did not help in San Francisco and Washington, DC because of the cities or because of the size of their regions. To test this, the trips of the same two cities were aggregated to coarser official units, described in Section~5.1 of the main text, and the final method was trained with native helpers, called N, and with scale-matched helpers, called M, with ten runs per head and condition. Table~\ref{tab:coarse} shows that the prediction stated before the runs, given in Section~5.2 of the main text, was met. Scale matching lowered the MAE from 3.59 to 3.44 for the ZIP-code areas of San Francisco, with a mean daily difference of 0.146 and an interval from 0.122 to 0.173, and from 3.33 to 3.18 for the neighbourhood clusters of Washington, DC, with a difference of 0.144 and an interval from 0.102 to 0.191, which are relative gains of 4.1\% and 4.3\%, whereas the gain at the native tracts of Washington, DC is 1.5\%, with a difference of 0.013 and an interval from 0.011 to 0.015. The scale-matched helpers were better on 87\% and 67\% of the days at the two coarse targets and on 98\% of the days at the native tracts. The same cities and trips therefore show a larger gain when their regions are coarser, which indicates that the size of the regions, and not the city, determines how much scale matching helps.
+
+
+
+At the coarse targets, however, the allocation of \citet{chi2026zeroshot} has a lower MAE and RMSE than the final method, for example 2.38 and 3.93 compared with 3.44 and 6.26 for the ZIP-code areas of San Francisco, where the final method is also less accurate than the uniform allocation. The test therefore supports the claim about scale matching, which compares two conditions of the same allocator, and not a claim that the allocator is the most accurate method in these cities.
+
+
+
+\begin{table}[t]
+\centering
+\caption{Zero-shot results for the coarse versions of the held-out cities, with Washington, DC at its native tracts for contrast, in trips per region and slot. Washington, DC is evaluated hourly. The final method is shown with native helpers, called N, and with scale-matched helpers, called M, each with ten runs per head. The last row gives the mean daily MAE difference between N and M as a percentage of the MAE of N, with its 95\% block-bootstrap interval.}
+\label{tab:coarse}
+\small
+\resizebox{\textwidth}{!}{\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{2}{c}{San Francisco, 26 ZIP-code areas} & \multicolumn{2}{c}{Washington, DC, 44 clusters} & \multicolumn{2}{c}{Washington, DC, 206 tracts} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Method & MAE & RMSE & MAE & RMSE & MAE & RMSE \\
+\midrule
+Uniform & 3.35 & 5.03 & 3.53 & 6.85 & 0.94 & 2.69 \\
+Chi et al. allocation & \textbf{2.38} & \textbf{3.93} & \textbf{2.92} & \textbf{6.19} & \textbf{0.85} & \textbf{2.48} \\
+Final, native helpers, N & 3.59 & 6.76 & 3.33 & 8.47 & 0.87 & 2.71 \\
+Final, scale-matched helpers, M & 3.44 & 6.26 & 3.18 & 8.00 & 0.86 & 2.66 \\
+\midrule
+Gain of M over N, \% & \multicolumn{2}{c}{4.1 [3.4, 4.8]} & \multicolumn{2}{c}{4.3 [3.1, 5.8]} & \multicolumn{2}{c}{1.5 [1.3, 1.7]} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+
+\subsection{Gain of scale matching and the size gap}
+
+
+
+Fig.~\ref{fig:scalegain} shows the gains of Table~5 of the main text against the size gap. Other factors, such as the sparsity of the counts in Austin, the number of merged helpers and the accuracy of the allocator without scale matching, are likely to contribute. The MAE values of Chicago and New York City are from the runs of the control experiment on the same workers, and those of the other targets are from runs on a laptop. A model-based statistic of the mixing of features within regions, computed from map data and helper demand only and specified before it was computed, was also tested as an explanation of the gain. It predicted a reduction of the aggregation error in only one of the six targets, and its rank correlation with the gain was 0.09, against 0.71 for the size gap. The gain of scale matching is therefore not explained by this measure of within-region heterogeneity, and its mechanism remains open.
+
+
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_scalegain.pdf}
+\caption{Relative gain in MAE of scale-matched over native helpers against the size gap, with 95\% block-bootstrap intervals. In the first panel the gap is the ratio of the median region area of the target to that of the finest share helper, and in the second panel the geometric mean of this ratio over the helpers that are re-aggregated. San Francisco, shown with a hollow marker, has no finer helper, so that nothing is merged.}
+\label{fig:scalegain}
+\end{figure}
+
+\section{XGBoost allocator with native and scale-matched helpers}
+\label{sup:xgb}
+
+To test whether the benefit of scale matching depends on the neural allocator, the XGBoost allocator of Section~4.2 of the main text was trained on native and on scale-matched helpers, with ten runs per condition. In the scale-matched condition, run $r$ uses partition $r$ of the merged helpers, as in the final method. Scale matching lowered the MAE and RMSE of XGBoost from 2.78 and 7.52 to 2.45 and 6.99 for Chicago, with a mean daily MAE difference of $-0.33$ and an interval from $-0.39$ to $-0.28$, and from 7.99 and 18.23 to 6.29 and 16.95 for New York City, with a difference of $-1.70$ and an interval from $-1.85$ to $-1.57$. The native values are averages of ten runs and differ slightly from the single XGBoost model of Table~\ref{tab:main}, which has 2.76 and 7.44 for Chicago and 8.06 and 18.48 for New York City. In the development cities, the benefit of scale matching is therefore not specific to the neural allocator. For Chicago, the final method remains clearly better than the scale-matched XGBoost model, whereas for New York City the scale-matched XGBoost model is more accurate than the final method, with 6.29 compared with 7.45, and it has the lowest MAE of all allocations evaluated for that city in this study.
+
+
+
+The same comparison was made once at the held-out targets and at Austin, with ten runs of the unchanged XGBoost allocator on the scale-matched helpers of the final method. As Table~\ref{tab:xgbheld} shows, neither allocator is more accurate in every target: the final method is better at the tracts of San Francisco and Washington, DC and at the neighbourhood clusters of Washington, DC, the XGBoost allocator at the ZIP-code areas of San Francisco, and the two differ by about 0.001 in Austin.
+
+
+
+The XGBoost allocator with native helpers was evaluated at these targets only after the aggregation study of Section~6.2 of the main text, with ten runs of the same code, which reproduces the native values above for Chicago and New York City exactly, and without a decision rule. Against it, scale matching lowered the MAE of XGBoost at the ZIP-code areas of San Francisco, from 3.26 to 3.11, by 4.4\% with an interval from 4.1\% to 4.6\%, but raised it at the tracts of Washington, DC, from 0.905 to 0.923, by 2.0\% with an interval from 1.0\% to 3.0\%, in Austin, from 0.118 to 0.120, by 1.7\%, from 1.6\% to 1.8\%, and at the clusters of Washington, DC, from 3.00 to 4.16, by 38.6\%, from 36.4\% to 41.1\%. In San Francisco both conditions coincide. For the XGBoost allocator, the benefit of scale matching therefore does not carry over from the development cities to the other targets, whereas the neural allocator gains at all six targets in which scale matching applies (Section~6.4 of the main text), so that the benefit depends on the allocator.
+
+
+
+\begin{table}[t]
+\centering
+\caption{The neural allocator of the final method and the XGBoost allocator, both trained on the scale-matched helpers, for the held-out targets and Austin, in trips per region and slot. Washington, DC is evaluated hourly. Ten runs per allocator.}
+\label{tab:xgbheld}
+\small
+\begin{tabular}{lcccc}
+\toprule
+& \multicolumn{2}{c}{Final method} & \multicolumn{2}{c}{XGBoost allocator} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Target & MAE & RMSE & MAE & RMSE \\
+\midrule
+San Francisco, 243 tracts & \textbf{0.485} & \textbf{1.082} & 0.505 & 1.170 \\
+Washington, DC, 206 tracts & \textbf{0.856} & \textbf{2.658} & 0.923 & 2.780 \\
+San Francisco, 26 ZIP-code areas & 3.443 & 6.262 & \textbf{3.113} & \textbf{5.199} \\
+Washington, DC, 44 clusters & \textbf{3.181} & \textbf{7.998} & 4.162 & 11.619 \\
+Austin, 684 cells & 0.121 & 1.096 & 0.120 & 1.095 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Austin}
+\label{sup:austin}
+
+Austin was added as a further target with the frozen method, Chicago, New York City and San Francisco as share helpers, and San Francisco re-aggregated to 106 blocks with the median area of the cells of Austin, while Chicago and New York City are coarser and remain at their native scale. The mean count per cell and slot is only 0.11, so that most cells are empty and all methods have a very low error. Table~\ref{tab:austin} shows that the final method with scale-matched helpers has the lowest RMSE of the allocations in this table, 1.096, and an MAE of 0.121 that equals that of the allocation of Chi et al., but that the differences between all allocations are at most 0.005 in MAE and 0.008 in RMSE, and a forecast of zero has an MAE of 0.111. The XGBoost allocator with scale-matched helpers reaches 0.120 and 1.095, as shown in Table~\ref{tab:xgbheld}, which differs from the final method by about 0.001. Scale matching lowers the MAE of the final method by 0.0007, with an interval from 0.0006 to 0.0008, and it does so on every day, which is a relative gain of 0.6\%.
+
+
+
+The annual volume is the main error for Austin, since the predicted total over the evaluated span is \num{135236} rides compared with \num{900643} observed, which is 85\% too low. The level predictor was calibrated on taxi cities with many public-transport commuters, whereas Austin is likely to have far fewer of them and RideAustin is a ride-hailing service and not a taxi service. The \num{900643} rides of the evaluated span correspond to about 113 rides per transit commuter and year, compared with 15.1 to 19.5 trips per commuter for the four taxi cities, as listed in Table~1 of the main text, so that a ratio estimated from taxi cities cannot transfer to this service, and it was not tested which of these differences causes the gap. With the observed slot totals, which is a diagnostic and not a zero-shot result, the allocations can be compared directly. The final method with scale-matched helpers has an MAE of 0.152 and an RMSE of 0.924, compared with 0.157 and 0.953 for native helpers and 0.153 and 0.942 for the allocation of Chi et al. The MAE is higher with the observed totals than with the predicted ones, 0.152 compared with 0.121, because the predicted totals are too low and a lower forecast is closer to the median of counts that are mostly zero, whereas the RMSE is lower. Austin therefore does not discriminate between the methods, and it shows no more than a consistent but very small gain of scale matching.
+
+
+
+\begin{table}[t]
+\centering
+\caption{Austin, RideAustin ride-hailing, 684 cells and 248 days, in rides per cell and 30-minute slot. The zero-shot columns use the predicted city totals. The last two columns are a diagnostic and not zero-shot results, because they use the observed total of each slot and therefore show the allocation alone.}
+\label{tab:austin}
+\small
+\resizebox{0.85\textwidth}{!}{\begin{tabular}{lcccc}
+\toprule
+& \multicolumn{2}{c}{Zero-shot} & \multicolumn{2}{c}{Observed slot totals} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Method & MAE & RMSE & MAE & RMSE \\
+\midrule
+Forecast of zero & 0.111 & 1.105 & & \\
+Uniform & 0.126 & 1.104 & 0.198 & 1.091 \\
+Base joint allocator & 0.124 & 1.102 & 0.181 & 1.050 \\
+Chi et al. allocation & 0.121 & 1.098 & 0.153 & 0.942 \\
+Final, native helpers, N & 0.122 & 1.098 & 0.157 & 0.953 \\
+Final, scale-matched helpers, M & 0.121 & \textbf{1.096} & \textbf{0.152} & \textbf{0.924} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Masked demand modelling}
+\label{sup:masked}
+
+A refinement of the allocation step was specified before any model with it was trained. In masked demand modelling, half of the training batches of the allocator hide a spatially contiguous part of the regions of a helper city, show the observed shares of the remaining regions as an input, and ask the model to predict how the remaining trips are shared among the hidden regions, in the way that masked pre-training is used for spatio-temporal models \citep{li2023gptst,yuan2024unist}. The hidden fraction rises from 30\% to 100\% over the first ten epochs, after which every slot is the usual task, and only demand of helper cities is ever hidden or shown, while the target is always fully hidden. The screening rule of the protocol, an improvement of at least 3\% in the share error of one development target, was not met, since the improvement was 0.6\% for Chicago and 2.8\% for New York City with three runs. The refinement was carried to the confirmation stage by a decision of the author that was taken after the screening result was seen, and this origin is therefore stated here. With ten runs per head it lowered the zero-shot MAE for Chicago from 1.829 to 1.806 and for New York City from 7.454 to 7.389, and it was better on 78\% and 100\% of the days. It was then evaluated once at the held-out targets and Austin, with a plan that was frozen before these runs. Table~\ref{tab:masked} shows that the gain in MAE ranges from $-0.47$\% to $+0.83$\%, with two of the five targets better and three worse and a mean change of $+0.02$\%. The intervals of the mean daily MAE difference, taken as the final method minus masked demand modelling, exclude zero in all five targets, above zero for San Francisco and for the neighbourhood clusters of Washington, DC, and below zero for the other three. The small gain at the development targets therefore does not carry over to the held-out targets, and the refinement is not part of the final method.
+
+
+
+\begin{table}[t]
+\centering
+\caption{Final method and the final method with masked demand modelling, zero-shot, ten runs per head, in trips per region and slot. Washington, DC is evaluated hourly. The gain is the mean daily MAE difference, taken as the final method minus masked demand modelling, as a percentage of the MAE of the final method, and it is positive when masked demand modelling is better.}
+\label{tab:masked}
+\small
+\resizebox{\textwidth}{!}{\begin{tabular}{llccc}
+\toprule
+Target & Role & Final method, MAE / RMSE & With masked demand modelling, MAE / RMSE & Gain in MAE, \% \\
+\midrule
+Chicago & development & 1.829 / 5.207 & 1.806 / 5.076 & $+1.24$ \\
+New York City & development & 7.454 / 17.590 & 7.389 / 17.455 & $+0.87$ \\
+San Francisco, tracts & held-out & 0.485 / 1.082 & 0.483 / 1.075 & $+0.31$ \\
+Washington, DC, tracts & held-out & 0.856 / 2.658 & 0.860 / 2.698 & $-0.47$ \\
+San Francisco, ZIP-code areas & held-out, coarse & 3.443 / 6.262 & 3.451 / 6.336 & $-0.25$ \\
+Washington, DC, clusters & held-out, coarse & 3.181 / 7.998 & 3.155 / 7.854 & $+0.83$ \\
+Austin & further target & 0.121 / 1.096 & 0.121 / 1.097 & $-0.34$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Level and sources of error}
+\label{sup:level}
+
+Table~\ref{tab:level} shows that public-transportation commuters are selected as the level predictor for all four targets. The resulting annual volumes deviate from the observed ones by $+16.7\%$ for Chicago, $-5.6\%$ for New York City, $-17.3\%$ for San Francisco and $+9.7\%$ for Washington, DC.
+
+
+
+Table~\ref{tab:headroom} separates the sources of error. For Chicago, replacing the predicted city totals with the observed ones, which is done for diagnosis only, lowers the MAE and RMSE from 1.83 and 5.21 to 1.51 and 4.12, whereas for New York City they barely change, from 7.45 and 17.59 to 7.45 and 17.27. Chicago is therefore partly a problem of volume estimation, and the level predictor solves only part of the zero-shot problem, while New York City is mainly a problem of spatial transfer, since a perfect allocation, given by the own weekday and weekend shares of the target, would reach 2.31 and 7.42 with the predicted city totals. For San Francisco and Washington, DC, even a perfect allocation leaves errors close to a Poisson reference level, which is the error that would remain if the counts were Poisson distributed around the expected counts of the perfect allocation. Since real taxi counts may be overdispersed, this reference level is not a strict lower bound, but it indicates that the possible gains for these low-volume tracts are small. For San Francisco, the true city total raises the MAE from 0.48 to 0.51, for the same reason as in Austin, since the predicted total is 17.3\% too low and a lower forecast is closer to the median of counts that are mostly zero.
+
+
+
+\begin{table}[t]
+\centering
+\caption{Selection of the level predictor without target data, given as the mean absolute relative error of the annual volume of the held-out helper in leave-one-city-out validation over the helper cities.}
+\label{tab:level}
+\small
+\begin{tabular}{lcccc}
+\toprule
+Predictor & Chicago & NYC & San Francisco & DC \\
+\midrule
+LODES jobs & 86.5\% & 21.7\% & 85.2\% & 71.6\% \\
+LODES resident workers & 51.5\% & 15.6\% & 60.6\% & 60.4\% \\
+Population & 41.5\% & 24.0\% & 56.6\% & 54.5\% \\
+Taxicab commuters & 28.2\% & 22.3\% & 40.8\% & 40.7\% \\
+Public-transit commuters & \textbf{10.9\%} & \textbf{15.3\%} & \textbf{9.0\%} & \textbf{14.2\%} \\
+Households without a vehicle & 32.3\% & 22.8\% & 26.9\% & 21.4\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+\begin{table}[t]
+\centering
+\caption{Sources of error, given as MAE and RMSE at a 30-minute resolution for all four targets. The rows with the true city total or a perfect allocation use target data and serve for diagnosis only. Washington, DC is evaluated here in 30-minute slots with each hourly count split equally between two slots, so that its values are not comparable with its hourly values in the other tables, and its Poisson reference level refers to the split counts.}
+\label{tab:headroom}
+\small
+\resizebox{\textwidth}{!}{\begin{tabular}{lcccc}
+\toprule
+& Chicago & NYC & San Francisco & DC \\
+\midrule
+Final method, zero-shot & 1.83 / 5.21 & 7.45 / 17.59 & 0.48 / 1.08 & 0.43 / 1.33 \\
+Final shares and true city total & 1.51 / 4.12 & 7.45 / 17.27 & 0.51 / 1.09 & 0.38 / 1.24 \\
+Perfect allocation and predicted city total & 1.33 / 4.00 & 2.31 / 7.42 & 0.38 / 0.82 & 0.32 / 0.89 \\
+Perfect allocation and true city total & 1.02 / 2.85 & 1.45 / 4.53 & 0.39 / 0.75 & 0.25 / 0.62 \\
+Poisson reference level & 0.78 / 1.64 & 1.00 / 2.58 & 0.36 / 0.63 & 0.28 / 0.57 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+
+Since most region-slots of the sparser targets are empty, a forecast of zero for every region and slot has a lower MAE than the final method in New York City, San Francisco, Washington, DC and Austin, namely 6.63, 0.40, 0.66 and 0.111 compared with 7.45, 0.48, 0.86 and 0.121, because the MAE is minimised by the median and not by the mean of the predictive distribution \citep{gneiting2011point}, so that the mean forecasts reported here are not the MAE-optimal point forecasts. This explanation applies mainly to San Francisco, Washington, DC and Austin, whose counts are small, whereas for New York City the allocation matters more, since a perfect allocation with the predicted city total reaches an MAE of 2.31, as shown in Table~\ref{tab:headroom}, and the scale-matched XGBoost allocator reaches 6.29, both below 6.63. By the RMSE, the final method is more accurate than a forecast of zero in all targets except the coarse version of Washington, DC. 
+
+\section{Contextual comparison with published results and the allocation of Chi et al.}
+\label{sup:lit}
+
+Table~\ref{tab:lit} lists published results for the Chicago community-area benchmark, for the taxi zones of New York City, for Washington, DC and for Austin. The published models use target data, either by reading recent observations or by training on the target, and their test periods and forecasting horizons differ from those used here, so that the comparison is contextual and is not a ranking of methods. The main evidence of this study is the comparison with the baselines under identical conditions in Tables~\ref{tab:main} and~\ref{tab:heldout}. The zero-shot MAE for Chicago, 1.83, is below the MAE reported for OpenCity, 1.91, while its RMSE of 5.21 is above that of OpenCity, 4.42, and both values are below those of the fully trained baselines reported in the OpenCity study. For New York City, published models trained on its data report lower errors, but they use training data of the target city and are therefore not comparable with zero-shot estimation. The comparison with the foundation-model and language-model studies has the same limits. TransFM and STLLM-DF are trained or fine-tuned on target data, and they report hourly and 5-minute counts, so that their errors are not on the scale of the 30-minute values of this study. The RMSE printed in the table of STLLM-DF is smaller than its MAE, which is impossible for the same quantity, and it is therefore omitted. The study of \citet{chen2026trrllm} uses a different city, a 1\,km grid and 10-minute slots. The rows of Chi et al. are not copied from their study, whose errors are reported for normalised shares of ride-hailing trips in other cities, but come from a reimplementation of their allocation network under the protocol of this study, described in Section~\ref{sup:lit}. These rows are the only ones in the table that use the same data, the same city totals and the same error definition as the row of this work.
+
+
+
+For Washington, DC and Austin, the comparison is made at the resolution of the published studies. The predictions of this study were summed to hourly counts, and for Austin also to ten and seven zones, obtained by $k$-means clustering of the cell centroids, which uses only the geometry of the cells, since the published studies predict hourly demand for ten $k$-means zones \citep{bansal2021ridehailing} and for seven ZIP codes \citep{hou2019tnc}, so that their zones are not identical to ours. These studies are trained on Austin data and use the last six hours of the target, and the cross-city model of \citet{chen2023sfmgtl} for Washington, DC uses one or seven days of target data and the last six hours, so that none of them is target-data-free. The data also differ in year, trip volume and region size, for example 10 million taxi trips for Washington, DC in 2016 compared with 1.2 million in 2021 here, so that the errors of Washington, DC are not comparable in size. For Austin, the zero-shot predictions of this study are close to a forecast of zero, because the annual volume is 85\% too low, as shown in Section~\ref{sup:austin}. With the observed slot totals, which is a diagnostic, the allocation reaches an MAE of 10.45 on seven zones, which is comparable to the 11.5 of the historical average of \citet{hou2019tnc}, a method that is trained on Austin data, and above the 7.2 of the LSTM of that study. At hourly resolution, the zero-shot MAE of this study is 3.42 for Chicago, compared with 2.13 for TransFM, and 14.80 for New York City, where a forecast of zero has an MAE of 13.26.
+
+
+
+\begin{table}[t]
+\centering
+\caption{Published results, copied from the cited tables, and the results of this work, obtained under different evaluation protocols. The second column states what each method uses from the target city. The table gives context and is not a ranking.}
+\label{tab:lit}
+\scriptsize
+\resizebox{\textwidth}{!}{\begin{tabular}{llllcc}
+\toprule
+Method & Target data used & Source & Test data & MAE & RMSE \\
+\midrule
+\multicolumn{6}{l}{\emph{Chicago, 77 community areas, 30-minute slots}}\\
+\textbf{This work, final} & \textbf{none} & this work & 2021, full year & \textbf{1.83} & 5.21 \\
+OpenCity$_{\text{plus}}$, zero-shot & recent observations & \citet{li2024opencity}, Tab.~1 & their split & 1.91 & \textbf{4.42} \\
+STGCN & trained on target & \citet{li2024opencity}, Tab.~1 & their split & 3.09 & 9.54 \\
+MTGNN & trained on target & \citet{li2024opencity}, Tab.~1 & their split & 3.27 & 9.87 \\
+GWN & trained on target & \citet{li2024opencity}, Tab.~1 & their split & 3.56 & 11.27 \\
+PDFormer & trained on target & \citet{li2024opencity}, Tab.~1 & their split & 4.03 & 12.82 \\
+TransFM, foundation model & fine-tuned on target & \citet{jiang2026transfm}, Tab.~3 & January to May 2019, hourly & 2.13 & 6.11 \\
+\textbf{This work, final, hourly} & \textbf{none} & this work & 2021, full year, hourly & 3.42 & 10.07 \\
+Chi et al., reimplemented & none & this work, Section~\ref{sup:lit} & 2021, full year & 2.71 & 7.88 \\
+\textbf{This work, final} & \textbf{none} & this work & December 2021 & 2.18 & 6.31 \\
+OpenCity$_{\text{mini}}$ & recent observations & \citet{li2024opencity}, Tab.~4 & December 2021 & \textbf{1.74} & \textbf{3.80} \\
+UniST & recent observations & \citet{li2024opencity}, Tab.~4 & December 2021 & 2.94 & 7.88 \\
+UrbanGPT & recent observations & \citet{li2024opencity}, Tab.~4 & December 2021 & 3.26 & 7.10 \\
+\midrule
+\multicolumn{6}{l}{\emph{New York City, taxi zones, 30-minute slots}}\\
+\textbf{This work, final} & \textbf{none} & this work & 2021, full year, 263 zones & 7.45 & 17.59 \\
+UrbanGPT, unseen zones, outflow & other NYC zones and recent observations & \citet{li2024urbangpt}, Tab.~1 & their split & 6.83 & 21.78 \\
+GPT-ST with MTGNN & trained on target & \citet{li2023gptst}, Tab.~1 & their split & 4.90 & 8.55 \\
+TransFM, foundation model & fine-tuned on target & \citet{jiang2026transfm}, Tab.~3 & 2023, 66 zones, hourly & 7.15 & 13.37 \\
+\textbf{This work, final, hourly} & \textbf{none} & this work & 2021, full year, 263 zones, hourly & 14.80 & 34.85 \\
+STLLM-DF, LLM-based & trained on target & \citet{shao2025stllmdf}, Tab.~5 & 263 zones, 5-minute slots & 3.35 & not reported \\
+Chi et al., reimplemented & none & this work, Section~\ref{sup:lit} & 2021, full year, 263 zones & 8.75 & 19.42 \\
+OpenCity$_{\text{plus}}$, supervised & trained on target & \citet{li2024opencity}, Tab.~2 & their split & \textbf{3.10} & \textbf{6.45} \\
+\midrule
+\multicolumn{6}{l}{\emph{Xi'an, taxi, 1\,km grid, 10-minute slots, a city not used in this work}}\\
+STTDP-LM, LLM-based & trained on target & \citet{chen2026trrllm}, Tab.~1 & February to March 2019, district 1 & 1.49 & 2.17 \\
+STTDP-LM, 1\% of training data & trained on 1\% of target & \citet{chen2026trrllm}, Sec.~5 & February to March 2019, district 1 & 1.90 & 3.04 \\
+\midrule
+\multicolumn{6}{l}{\emph{Washington, DC, hourly}}\\
+\textbf{This work, final} & \textbf{none} & this work & 2021, full year, 206 tracts & 0.86 & 2.66 \\
+SFMGTL, 1 day of target data & 1 day of target data, last 6 hours & \citet{chen2023sfmgtl}, Tab.~2 & 2016, 1\,km grid & 1.62 & 5.00 \\
+SFMGTL, 7 days of target data & 7 days of target data, last 6 hours & \citet{chen2023sfmgtl}, Tab.~2 & 2016, 1\,km grid & 1.43 & 4.03 \\
+\midrule
+\multicolumn{6}{l}{\emph{Austin, ride-hailing, hourly}}\\
+\textbf{This work, final, 10 zones} & \textbf{none} & this work & 2016 to 2017, 248 days & 14.17 & 53.65 \\
+This work, observed slot totals as a diagnostic & none & this work & 2016 to 2017, 248 days & 8.75 & 26.63 \\
+LSTM, 10 zones & trained on target, last 6 hours & \citet{bansal2021ridehailing}, Tab.~3 & Jul 2016 to Jan 2017 & 6.10 & 18.42 \\
+XGBoost, 10 zones & trained on target, last 6 hours & \citet{bansal2021ridehailing}, Tab.~3 & Jul 2016 to Jan 2017 & 9.36 & 26.39 \\
+\textbf{This work, final, 7 zones} & \textbf{none} & this work & 2016 to 2017, 248 days & 20.10 & 53.84 \\
+This work, observed slot totals as a diagnostic & none & this work & 2016 to 2017, 248 days & 10.45 & 24.80 \\
+LSTM, 7 ZIP codes, one hour ahead & trained on target, last 6 hours & \citet{hou2019tnc}, Tab.~1 & 7 Jan to 6 Feb 2017 & 7.2 & 12.3 \\
+Historical average, 7 ZIP codes & trained on target & \citet{hou2019tnc}, Tab.~1 & 7 Jan to 6 Feb 2017 & 11.5 & 25.0 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+
+\subsection{Allocation of Chi et al.}
+
+
+
+The framework of \citet{chi2026zeroshot} is the closest published method, but its errors cannot be compared with ours directly, since they are reported for normalised shares of ride-hailing trips in other cities. For this reason their spatial allocation, the second stage of their framework, was reimplemented from their Section~3.4 and evaluated on the same targets, with the same city totals and the same error definition as the final method. The implementation and the evaluation plan were fixed before the baseline was trained or scored. The regional heat is the sum over categories of the point-of-interest count of the region multiplied by a learned temporal activity of the category, where the activity is the output of a small network with the time of the week as input, which is trained with the Kullback-Leibler loss on the helper cities pooled, with a weekly template of 48 hourly slots and the weights 5 for weekday and 2 for weekend slots. The first stage of their framework, a regression of the city total on city indicators, cannot be estimated from two or three helper cities and is replaced by the level and the rhythm of this study, so that only the spatial allocation differs. The categories are the eight OpenStreetMap groups already used here and the resident workers of LODES, the helpers are used at native scale, and ten runs are averaged. All of these adaptations were declared before any target was scored.
+
+
+
+With these settings the allocation reaches an MAE of 2.71 and an RMSE of 7.88 for Chicago, 8.75 and 19.42 for New York City, 0.48 and 0.98 for San Francisco, and 0.85 and 2.48 for Washington, DC, against 1.83 and 5.21, 7.45 and 17.59, 0.48 and 1.08, and 0.86 and 2.66 for the final method. The final method is therefore clearly more accurate for the two development targets, whose regions are coarser than those of the helpers, and the two methods are at about the same level for the two held-out cities, where the MAE is equal for San Francisco and 0.01 lower for the allocation of Chi et al. for Washington, DC, and its RMSE is lower for both cities. At the coarse versions of the held-out cities it is more accurate, as shown in Table~\ref{tab:coarse}, and in Austin the two methods differ by less than 0.001 in MAE and by 0.002 in RMSE, as shown in Table~\ref{tab:austin}. In our reimplementation the learned activities collapse to a single category, food, which is the optimum of the published objective on these helpers, since it persisted with a different output activation and a rescaling of the categories, so that the allocation is nearly proportional to the number of food places and almost constant over the day. This is a property of this implementation under the adaptations above and not a statement about the full framework, which also uses a different set of categories, grid cells and a city-level first stage. Since the allocation is proportional to additive counts, it is aggregation-consistent by Proposition~1, which is relevant for its relative accuracy at the coarse targets, as discussed in Sections~6.1 and~6.2 of the main text.
+
+\section{Cost of zero-shot operation}
+\label{sup:cost}
+
+For the development targets, the same method was evaluated on December 2021 in three versions. Version A is the zero-shot method. Version B uses the same allocator trained on the target's own data from January to November, with three runs per head, and sets the city total of each slot to the mean of the target for the same weekday and slot over the last four weeks of November. Version C corrects version A with recent target observations by means of XGBoost, which uses the prediction of A, lags of 1, 2, 3, 48 and 336 slots and the mean of the last 12 slots, is trained on January to October, is early-stopped on November and predicts one step, or 30 minutes, ahead. Because of its one-step horizon, version C is an optimistic reference. Version D is the pretrained time-series foundation model Chronos-Bolt, in its small version with 47.7 million parameters \citep{ansari2024chronos}, used as released, without fine-tuning and without any training on data of this study. For each region it reads the previous seven days, that is 336 slots, and forecasts the next six slots, which is three hours, with origins every three hours so that every slot of December is forecast once, and its point forecast is the mean of its nine quantiles.
+
+
+
+\begin{table}[t]
+\centering
+\caption{Cost of zero-shot operation for the same method in December 2021 for the development targets. The cost is the increase in error of version A relative to the version with target data. Version D is a different model and forecasts one to six slots ahead.}
+\label{tab:cost}
+\small
+\resizebox{\textwidth}{!}{\begin{tabular}{llcccc}
+\toprule
+& & \multicolumn{2}{c}{Chicago} & \multicolumn{2}{c}{NYC} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Version & Target data used & MAE & RMSE & MAE & RMSE \\
+\midrule
+A, zero-shot & none & 2.18 & 6.31 & 9.44 & 21.02 \\
+B, with long target history & January to November 2021 & 1.68 & 5.22 & 2.93 & 9.84 \\
+C, with recent observations & January to October and the last 6\,h & 1.05 & 2.60 & 1.56 & 4.76 \\
+D, foundation model Chronos-Bolt & the previous 7 days, no training on target data & 1.08 & 2.89 & 1.51 & 4.69 \\
+\midrule
+Cost against B & & +0.50, +30\% & +1.09, +21\% & +6.51, +222\% & +11.18, +114\% \\
+Cost against C & & +1.13, +108\% & +3.71, +142\% & +7.88, +505\% & +16.27, +342\% \\
+Cost against D & & +1.10, +102\% & +3.42, +119\% & +7.94, +527\% & +16.33, +348\% \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_cost.pdf}
+\caption{Cost of zero-shot operation on December 2021, with the values of Table~\ref{tab:cost}. Version D is the foundation model Chronos-Bolt.}
+\label{fig:cost}
+\end{figure}
+
+
+
+As shown in Table~\ref{tab:cost} and Fig.~\ref{fig:cost}, zero-shot operation costs 0.50 trips per region and slot in MAE, or 30\%, and 1.09 in RMSE, or 21\%, for Chicago relative to eleven months of target data. For New York City, the cost is much higher, which is consistent with the finding that its spatial allocation cannot be transferred from the available helper cities. Version D, the foundation model with only the previous seven days of each region, is clearly more accurate than the zero-shot method in both cities, with an MAE of 1.08 compared with 2.18 for Chicago and 1.51 compared with 9.44 for New York City, and an RMSE of 2.89 compared with 6.31 and 4.69 compared with 21.02. It is also more accurate than version B, which was trained on eleven months of target data, and close to version C. The zero-shot method therefore does not match a pretrained foundation model that reads the previous week of the target. This comparison is not on equal terms, because version D uses target data and forecasts a few slots ahead, and it shows the size of the advantage of reading the recent demand of the target.
+
+\section{Further method, data and protocol details}
+\label{sup:details}
+
+\subsection{Information setting}
+
+
+
+The prediction pipeline is strict in the sense that no function of the target demand $\{y_{T,r,t}\}$ enters training, feature scaling, early stopping, the city-wide total or the input of the model, so that target demand is used only for evaluation. In particular, no hyperparameter, threshold, transformation, normalisation constant or model-selection criterion is derived from target demand, with one exception, namely that the grid cells of the Austin target are chosen from the observed trips, as described in Section~5.1 of the main text. The information setting is retrospective, because no target taxi records are used, but the public covariates were retrieved after the target year, namely OpenStreetMap in 2026 and the ACS five-year estimates for 2020 to 2024. The evaluation therefore does not emulate a forecast issued before the target year, and the task is best understood as target-data-free estimation of the demand pattern of a full year rather than as short-term forecasting. In the code, prediction and evaluation are separate steps. The time slots of the target are generated from the calendar; the prediction step never opens the demand file of the target, and a separate evaluation script, which is the only one that reads the target demand, scores every calendar slot, including slots in which no trip was recorded.
+
+
+
+Method design decisions, including the allocator heads, scale matching, the ensemble size, the combination of heads and the rule for selecting share helpers, were made while results on Chicago and New York City were inspected. These two cities are therefore development targets. San Francisco and Washington, DC were evaluated once with the frozen method, as described in Section~5.2 of the main text, and they are therefore held-out targets. It should be noted, however, that each city serves as a target in turn while the other taxi cities serve as helpers, so that the demand data of San Francisco and Washington, DC were used as helper data while the method was developed on Chicago and New York City. The held-out targets therefore differ from the development targets in that no design decision was based on predictions for them, but they are not cities whose data were untouched during development, and the design is best described as a leave-one-city-out evaluation in which the target role of these two cities was held out. In the remainder of the paper, the term held-out target is used in this target-role sense only. For the aggregation study of Sections~4.4, 4.5 and~6.2 of the main text, all four taxi cities and the cells of Austin had been evaluated before, so that they serve as development data, and only partitions of Austin that had not been scored before are held out.
+
+
+
+\subsection{Rhythm}
+
+
+
+For each share helper $c\in\mathcal S$, let $w_c(k,s)$ be the fraction of its annual trips that fall on weekday $k$ and slot $s$, and let $\bar w=|\mathcal S|^{-1}\sum_c w_c$. A month factor $m(j)$, defined as the mean daily volume of month $j$ divided by the mean over all months, is averaged over the share helpers that cover the same calendar year as the target and is set to one if no such helper exists. The city total on day $d$ and slot $s$ is then
+\begin{equation}
+\hat{n}_T(d,s) = \hat{N}_T\,\frac{\bar w(k(d),s)}{n_{k(d)}}\,\frac{m(j(d))}{\bar m},
+\end{equation}
+where $n_k$ is the number of days with weekday $k$ and $\bar m$ is the mean of $m(j(d))$ over the days of the target year, and the result is rescaled to sum to $\hat N_T$.
+
+
+
+\subsection{Neural allocator}
+
+
+
+Two output heads are used. The first head, eh, contains an airport branch and computes $\hat\pi_{r,t} = (1-a)\,\mathrm{softmax}_r(z_{r,t}) + a\,\mathrm{softmax}_{r\in\mathcal{A}}(b\,g_r)$, where $g_r$ is the log-enplanement input, $\mathcal{A}$ is the set of airport regions and $a=\sigma(\alpha)$ and $b$ are learned scalars. This branch is a structural prior for large airports, which are known to concentrate taxi demand in a few regions, and its benefit may not carry over to cities whose airports lie outside the city or carry little taxi traffic. A fraction $a$ of the demand in each slot is thereby assigned to the airport regions and is shared among them in proportion to $\exp(b\,g_r)$, and the branch is inactive in cities without airport regions. Only Chicago and New York City have airport regions, so that $a$ and $b$ are fitted on the airports of one helper city whenever one of these two is the target, and the branch has not been validated on a held-out city with an airport inside its boundary. The second head, eo, uses an area offset and computes $\hat\pi_{r,t} = \mathrm{softmax}_r(z_{r,t} + \log A_r)$, where $A_r$ is the region area in km$^2$, so that $\hat\pi_{r,t} \propto A_r \exp(z_{r,t})$ and $\hat\pi_{r,t}/A_r \propto \exp(z_{r,t})$. The network of this head therefore predicts a log demand density, and the region size scales demand with a fixed coefficient of one, while the relative-area input is removed. In contrast to area as a learned feature, whose fitted effect differs between cities, the offset imposes the same aggregation rule in every city. Each head has about 27{,}000 parameters.
+
+
+
+The loss is the cross-entropy between observed and predicted shares. At each training step, one share helper is drawn uniformly at random and a batch of 64 of its slots is sampled, and optimisation uses AdamW \citep{loshchilov2019adamw} with a learning rate of $10^{-3}$ and a weight decay of $10^{-4}$ for at most 25 epochs of 233 steps. Early stopping with a patience of four epochs is based on the mean absolute share error of a fixed 15\% of held-out helper days. A single run takes about three minutes, with a mean of 182\,s over 40 runs, on a laptop CPU, namely an AMD Ryzen 7 4700U with 15.4 GB of memory.
+
+
+
+\subsection{Scale-matched transfer}
+
+
+
+Let $\bar a_T$ denote the median region area of the target, which is computed from its public polygons. Every share helper $c$ whose median region area is smaller than $\bar a_T$ is re-aggregated into $K_c$ blocks by area-weighted $k$-means clustering of its region centroids, where $K_c$ is chosen so that the median block area is closest to $\bar a_T$ on the logarithmic scale among the integers from 4 upwards, with the clustering of random state 0 as the reference, where the centroids are in kilometres and the region areas are the weights of the clustering. The median was chosen as a robust summary of region size and was fixed before the held-out evaluation, and it is not claimed to be the optimal statistic of scale, as the block-size sweep in Section~\ref{sup:scale} shows. The demand and the airport enplanements of a block are the sums over its member regions, and the block features are recomputed from the same grid with the same area-weighted formula that is used for the regions. When this formula is applied to the original regions, it reproduces the stored features with a maximum absolute difference below $10^{-4}$. The median and interquartile range used to standardise the features are computed over the helper units of each run, which are the blocks of the partition for re-aggregated helpers. Helper cities whose regions are already larger than those of the target are used at their native scale, since regions are never split. Table~\ref{tab:k} lists the resulting re-aggregations, and Fig.~\ref{fig:scale} illustrates them for the Chicago target.
+
+
+
+Since $k$-means partitions depend on their initialisation, ten partitions are drawn for each helper with random states 1 to 10 and a fixed $K_c$. Run $i$ is trained on partition $i$ of every re-aggregated helper with model seed $i-1$, and the ten predicted share matrices are averaged. When no helper is re-aggregated, the ten runs differ only in their seeds. The final allocation is the equal-weight average of the two heads, $\hat\pi = \tfrac12(\bar\pi^{\,\mathrm{eh}} + \bar\pi^{\,\mathrm{eo}})$.
+
+
+
+\subsection{XGBoost allocator}
+
+
+
+The framework is not tied to the neural network. As a second allocator, an XGBoost model \citep{chen2016xgboost}, which is a scalable tree-boosting system, is used with the 18 map features and the 9 calendar features of this study, with the map features scaled by the median and interquartile range pooled over the helper regions. It is trained on 800 random slots of each helper city, pooled, to predict the share of each region multiplied by the number of regions under a Tweedie loss, with 400 trees of depth 6 and a learning rate of 0.05, and its predictions for the target are normalised to shares in each slot. It uses the same level, rhythm and scale-matched helpers as the neural allocator, with run $i$ trained on partition $i$ and ten runs averaged. It uses row and column subsampling of 0.8, the default Tweedie variance power of 1.5 and no instance weights, so that a helper with more blocks contributes more rows, and the 800 slots are drawn anew for each run. It has no airport branch and does not use the airport input, so that its comparison with the neural allocator in Chicago and New York City includes this difference. The final method of this study is the neural allocator, and the XGBoost allocator is evaluated in Section~\ref{sup:xgb}.
+
+
+
+\subsection{Mixture of additive rules}
+
+
+
+where $\tau(t)$ is one of 96 slot types, namely the 48 half-hours of a working day or of a weekend day or holiday. The weights $\pi_{\cdot,\tau}$ are the maximum-likelihood mixture weights of the multinomial model of the helper trips of type $\tau$, fitted by the expectation-maximisation algorithm with 200 iterations from equal weights and a prior of one pseudo-trip per component. Each helper city is given equal weight by rescaling its trips of a slot type to the smallest helper total of that type. A component is used only if its city total is positive in the target and in every helper, which excludes enplanements in all targets because San Francisco and Washington, DC have no airport inside their boundaries. MAR therefore has 12 components and 11 free weights per slot type, uses no target demand and is aggregation-consistent by Proposition~1(a).
+
+
+
+MAR is closely related to the spatial allocation of \citet{chi2026zeroshot} in the form reimplemented here. Any allocation $\hat\pi_{r,t}\propto\sum_c n_{r,c}a_{c,t}$ with additive counts $n_{r,c}$, non-negative category intensities $a_{c,t}$ that do not depend on the zoning, positive city totals $N_c=\sum_r n_{r,c}$ of the categories used and a positive normaliser can be written as $\hat\pi_{r,t}=\sum_c \frac{N_c a_{c,t}}{\sum_j N_j a_{j,t}}\,s_{r,c}$, which is a mixture of additive shares. The two differ in what is transferred between cities: MAR transfers the fractions of demand carried by each component, whereas an intensity model transfers the demand per point of interest, so that its implied fractions change with the city totals $N_c$, which depend on the completeness of the map data in each city. To separate this difference from the choice of components, a matched-component intensity model (MCI) with the same components is also fitted, in which one non-negative intensity per component and slot type is shared by all helpers and estimated by maximising their multinomial likelihood.
+
+
+
+\subsection{Data}
+
+
+
+Table~1 of the main text summarises the four taxi datasets. For Chicago, the 2021 trips of the City of Chicago Taxi Trips dataset \citep{chicago_taxi} are aggregated by pickup community area, trips without a community area are excluded, and the timestamps are published at a 15-minute resolution. For New York City, the 2021 yellow-taxi trip records \citep{nyc_tlc} are aggregated by pickup taxi zone over zones 1 to 263. For San Francisco, the 2023 taxi trips \citep{sf_taxi} are assigned to 2020 census tracts by their pickup coordinates, and pickups outside the tracts of the city, including those at the airport, are excluded. For Washington, DC, the 2021 taxi trips \citep{dc_taxi} are assigned to 2020 census tracts, and since their timestamps are rounded to the hour, each hourly count is split equally between two half-hour slots. The pipeline predicts every target in 30-minute slots, the two predictions of each hour are summed for the hourly evaluation of Washington, DC, and the split counts are used only for the 30-minute diagnostics of Table~\ref{tab:headroom}.
+
+
+
+Three further targets were added after the main evaluation and are listed in Table~1 of the main text. Two of them use the same trips as San Francisco and Washington, DC at coarser official units, so that the size of the regions changes while the city and its trips stay the same. Each census tract is assigned to the 2020 ZIP Code Tabulation Area in San Francisco or to the Neighborhood Cluster in Washington, DC that it overlaps most, and the trips and the airport passengers of a coarse region are sums over its tracts, as are the jobs and resident workers used by the allocation of \citet{chi2026zeroshot}, while its map features are recomputed with the same area-weighted formula as for the re-aggregated helpers, so that the trip totals are identical to those in Table~1 of the main text. This gives 26 ZIP-code areas with a median area of 4.70\,km$^2$ in San Francisco and 44 neighbourhood clusters with a median area of 3.42\,km$^2$ in Washington, DC. The third target is Austin, for which the 2016 to 2017 trips of the ride-hailing service RideAustin \citep{rideaustin} were used, so that this is ride-hailing and not taxi demand. The coordinates of these data are rounded to 0.01 degrees, each pair of rounded coordinates is a cell of about 1\,km, and a cell is kept if it received at least one trip per week on average, which gives 684 cells with a median area of 1.07\,km$^2$. The 248 complete days from 4 June 2016 to 6 February 2017 are evaluated, since the data end on the morning of 7 February, and the annual volume is prorated to this span. The covariates of Austin were built in the same way as for the other cities. Since the cells of Austin are defined by where trips occurred, their choice uses the observed trips, which is an exception to the rule of Section~3 of the main text, and they are not an official partition and are less independent of the demand than the regions of the other targets.
+
+
+
+\subsection{Protocol}
+
+
+
+For each target, the level helpers are all other taxi cities, and the share helpers are all other taxi cities whose pickup timestamps have a native resolution of 30 minutes or finer, which excludes Washington, DC as a share helper. This rule was formalised as a data-quality criterion, although during development the inclusion of Washington, DC as a share helper had also been observed to degrade the predictions for Chicago.
+
+
+
+The method, the helper rules and the evaluation plan were fixed before any held-out run. San Francisco had earlier been used as a pseudo-target only to calibrate a post-processing step that was later rejected, whereas Washington, DC had never been predicted. Each held-out city was evaluated once, and no result was changed after inspection. The separation of prediction from evaluation described in Section~3 of the main text and the aggregation control of Section~\ref{sup:scale} were specified before the corresponding runs. Because the earlier code had excluded slots without any recorded trip, which are 2 slots in San Francisco and 14 in Washington, DC, the held-out models were retrained on the calendar slots, and the held-out results reported below are those of the retrained models. For Chicago and New York City, the calendar slots coincide with the slots used before, so their results are unchanged.
+
+
+
+Further evaluations were specified before the corresponding runs. Austin and Porto were declared as new targets for the frozen method, together with the rule for the region cells of Austin and its run plan. Porto is not reported, because its map data could not be completed with the available servers and because it has no public covariates of the kind used for the US cities. The coarse versions of San Francisco and Washington, DC were declared with the prediction that scale-matched helpers would give a lower MAE than native helpers at both coarse targets, with intervals that exclude zero, and that the relative gain at the coarse version of Washington, DC would be larger than at its native tracts. The reimplementation of the allocation of \citet{chi2026zeroshot}, reported in Section~\ref{sup:lit}, and the extension of the block-size sweep to Washington, DC, reported in Section~\ref{sup:scale}, were also specified before their runs. Austin had earlier been screened as a candidate helper but never predicted as a target. The summary of the gains of scale matching over all targets, given in Section~6.4 of the main text, and the comparison with published studies at hourly resolution, given in Section~\ref{sup:lit}, were computed after the results of the individual targets were known and are descriptive. All protocols are in the code repository.
+
+
+
+The aggregation study was specified, with its decision rules, before any of its numbers were computed. A review of the plan led to amendments that were also made before any result, namely true nesting of the partitions, a check that the official coarse zones are exact unions of tracts, a common set of components for all cities of a target and equal weights of the cities in the choice between candidates. Since all four taxi cities and the cells of Austin had already been evaluated, they are development data for this study, and only the merged partitions of Austin are held out, which makes them a held-out partition test of a city whose cells had been examined before and not an independent external validation. The rules were as follows. An aggregation effect is declared if fine-then-sum lowers the share error of the XGBoost allocator by at least 5\% at both of the two coarsest levels in both cities. Of the two candidates, MAR and the hybrid, the one with the lower mean ratio of its share error to that of the better fixed rule, averaged first within and then over the four cities, is chosen. A better-method claim requires the chosen candidate to be more accurate than the neural allocator, the published allocation and the matched-component model at five of the six official targets and than the neural allocator used fine-then-sum at both coarse targets, with a mean share error at least 5\% below that of the neural allocator. The held-out test succeeds if the chosen candidate is more accurate than both the neural allocator and the better fixed rule at two of the three partitions of Austin.
+
+
+
+\subsection{Metrics and baselines}
+
+
+
+The evaluation metrics are the mean absolute error, MAE, and the root mean squared error, RMSE, in trips per region and slot over the full year, which are the metrics used in the zero-shot comparisons of \citet{li2024opencity} and \citet{li2024urbangpt}. Washington, DC is evaluated at an hourly resolution because its data are hourly. Each configuration is trained ten times and the ten predictions are averaged. Confidence intervals and comparisons are based on the daily errors over the days of the evaluation period, which are 365 for the four taxi cities and 248 for Austin, and a 7-day block bootstrap with 2{,}000 draws, where blocks of seven days preserve the weekly cycle of demand and the dependence between adjacent days. For each comparison, the paired observation is one day, and the mean daily difference, its 95\% interval, the share of days on which the final method is better and the standardised effect size $d_z$, defined as the mean of the daily paired differences divided by their standard deviation, are reported. Comparisons between individual runs pair runs with identical seeds and partitions. These intervals quantify the variation over days within a target city, conditional on its observed regions and zonings, and should not be interpreted as uncertainty over unseen cities or other spatial units. Since they describe a fixed ten-run ensemble, the variability due to model initialisation and partitioning is reported separately as the mean and standard deviation of the MAE and RMSE over the ten single runs, where single run $r$ is the average of run $r$ of the two heads. Ordinary $t$-tests are not used, because the daily errors are serially dependent. For the allocation alone, the share error is the total variation distance $\mathrm{TV}=\tfrac12\sum_r|q_{r,t}-\hat\pi_{r,t}|$ between the observed and the predicted shares of a slot, averaged over the slots with weights equal to the observed slot totals, where the predicted half-hour counts of Washington, DC are summed into hours first. TV measures the allocation alone, since it does not depend on the predicted slot totals, and it is used for the decisions of the aggregation study. The fully strict MAE also depends on how the allocation interacts with the errors of the predicted totals, so that the two can rank allocations differently, and both are reported.
+
+
+
+All baselines use the same level and rhythm and differ only in the allocation. They comprise a uniform allocation and the joint allocator trained on helpers at their native scale without airport information, which is referred to as the base allocator. For the development targets, a gravity allocation is also reported, in which the share of region $r$ is proportional to $J_r\sum_{s}P_s\exp(-d_{rs}/\lambda)$, where $J_r$ is the number of LODES jobs in region $r$, $P_s$ is the number of resident workers of region $s$, $d_{rs}$ is the distance between the region centroids and $\lambda$ is chosen on the helper cities only, from 0.5, 1, 2, 3, 5, 8 and 12\,km, as the value with the lowest mean absolute error between the predicted shares and the observed slot shares, averaged over the helper cities with equal weight. The XGBoost allocator of Section~4.2 of the main text, trained as a single model on helpers at their native scale, is shown for comparison.
+
+\bibliographystyle{elsarticle-harv}
+\bibliography{refs}
+
+\end{document}

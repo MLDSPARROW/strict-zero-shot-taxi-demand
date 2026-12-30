@@ -1,0 +1,115 @@
+S1 BASELINE AUDIT (PROTOCOL_V20). strict = fully strict MAE / RMSE; oracle = same shares with the TRUE slot total;
+TV / KL = demand-weighted share errors per slot (DC hourly); sTV = TV of the year-total share map. A1 marks: ok / MISMATCH vs archived.
+
+===== chicago (77 regions, 17518 slots) =====
+   allocator                      strict MAE / RMSE   oracle MAE / RMSE      TV      KL     sTV  A1
+   Uniform                         4.058 /  10.535     3.755 /  10.504  0.6958  1.7526  0.6607  strict:ok
+   Jobs-proportional               2.515 /   8.711     2.282 /   7.817  0.4230  0.6060  0.3633  strict:ok
+   Jobs + residents                2.595 /   7.413     2.359 /   7.158  0.4371  0.6821  0.3685  strict:ok
+   Food-count proportional         2.711 /   7.884     2.495 /   7.746  0.4624  0.6906  0.3928 
+   All-POI-count proportional      2.925 /   8.306     2.710 /   8.284  0.5022  0.8330  0.4410 
+   Chi et al.                      2.712 /   7.882     2.496 /   7.746  0.4625  0.6906  0.3929  strict:ok
+   Final M (scale-matched)         1.829 /   5.207     1.507 /   4.117  0.2793  0.3874  0.1912  strict:ok oracle:ok
+   XGBoost M                       2.451 /   6.991     2.142 /   6.292  0.3970  0.8167  0.3338  strict:ok
+   ranking by strict MAE: Final M (scale-matched) < XGBoost M < Jobs-proportional < Jobs + residents < Food-count proportional < Chi et al. < All-POI-count proportional < Uniform
+   ranking by oracle MAE: Final M (scale-matched) < XGBoost M < Jobs-proportional < Jobs + residents < Food-count proportional < Chi et al. < All-POI-count proportional < Uniform
+   ranking by TV:         Final M (scale-matched) < XGBoost M < Jobs-proportional < Jobs + residents < Food-count proportional < Chi et al. < All-POI-count proportional < Uniform
+   A3 Chi: Spearman(mean Chi share, food-count share) = +1.000; mean coefficient of variation of Chi shares over slots = 0.013
+
+===== nyc (263 regions, 17518 slots) =====
+   allocator                      strict MAE / RMSE   oracle MAE / RMSE      TV      KL     sTV  A1
+   Uniform                        10.034 /  20.290    10.229 /  20.173  0.7718  1.7429  0.7627  strict:ok
+   Jobs-proportional               7.495 /  17.514     7.454 /  17.149  0.5624  1.1590  0.5417  strict:ok
+   Jobs + residents                8.645 /  18.572     8.705 /  18.278  0.6567  1.3948  0.6388  strict:ok
+   Food-count proportional         8.256 /  18.874     8.263 /  18.579  0.6234  1.1832  0.5979 
+   All-POI-count proportional     10.360 /  22.114    10.564 /  22.219  0.7970  1.9592  0.7865 
+   Chi et al.                      8.749 /  19.416     8.783 /  19.189  0.6627  1.3253  0.6419  strict:ok
+   Final M (scale-matched)         7.454 /  17.590     7.445 /  17.266  0.5617  1.0065  0.5325  strict:ok oracle:ok
+   XGBoost M                       6.286 /  16.950     6.110 /  16.468  0.4609  0.8935  0.4193  strict:ok
+   ranking by strict MAE: XGBoost M < Final M (scale-matched) < Jobs-proportional < Food-count proportional < Jobs + residents < Chi et al. < Uniform < All-POI-count proportional
+   ranking by oracle MAE: XGBoost M < Final M (scale-matched) < Jobs-proportional < Food-count proportional < Jobs + residents < Chi et al. < Uniform < All-POI-count proportional
+   ranking by TV:         XGBoost M < Final M (scale-matched) < Jobs-proportional < Food-count proportional < Jobs + residents < Chi et al. < Uniform < All-POI-count proportional
+   A3 Chi: Spearman(mean Chi share, food-count share) = +0.972; mean coefficient of variation of Chi shares over slots = 0.129
+
+===== sf (243 regions, 17518 slots) =====
+   allocator                      strict MAE / RMSE   oracle MAE / RMSE      TV      KL     sTV  A1
+   Uniform                         0.564 /   1.137     0.595 /   1.126  0.7438  1.6830  0.4525  strict:ok
+   Jobs-proportional               0.484 /   1.150     0.520 /   1.248  0.6490  1.5672  0.4323  strict:ok
+   Jobs + residents                0.488 /   1.010     0.516 /   1.016  0.6446  1.3981  0.3499  strict:ok
+   Food-count proportional         0.476 /   0.979     0.497 /   0.950  0.6205  1.2674  0.3116 
+   All-POI-count proportional      0.521 /   1.070     0.548 /   1.060  0.6851  1.4069  0.3807 
+   Chi et al.                      0.476 /   0.979     0.497 /   0.950  0.6205  1.2674  0.3116  strict:ok
+   Final N (native)                0.485 /   1.082     0.514 /   1.091  0.6419  1.8268  0.4371  strict:ok
+   XGBoost M                       0.505 /   1.170     0.537 /   1.197  0.6713  2.0593  0.5052 
+   ranking by strict MAE: Chi et al. < Food-count proportional < Jobs-proportional < Final N (native) < Jobs + residents < XGBoost M < All-POI-count proportional < Uniform
+   ranking by oracle MAE: Chi et al. < Food-count proportional < Final N (native) < Jobs + residents < Jobs-proportional < XGBoost M < All-POI-count proportional < Uniform
+   ranking by TV:         Food-count proportional < Chi et al. < Final N (native) < Jobs + residents < Jobs-proportional < XGBoost M < All-POI-count proportional < Uniform
+   A3 Chi: Spearman(mean Chi share, food-count share) = +1.000; mean coefficient of variation of Chi shares over slots = 0.000
+
+===== dc (206 regions, 17520 slots, hourly scoring) =====
+   allocator                      strict MAE / RMSE   oracle MAE / RMSE      TV      KL     sTV  A1
+   Uniform                         0.937 /   2.688     0.875 /   2.650  0.6604  1.6241  0.4782  strict:ok
+   Jobs-proportional               0.835 /   2.690     0.715 /   2.259  0.5396  1.1729  0.3679  strict:ok
+   Jobs + residents                0.804 /   2.404     0.687 /   2.053  0.5186  0.9543  0.2715  strict:ok
+   Food-count proportional         0.851 /   2.476     0.741 /   2.228  0.5596  1.3467  0.3758 
+   All-POI-count proportional      0.838 /   2.377     0.732 /   2.087  0.5527  1.1346  0.3049 
+   Chi et al.                      0.851 /   2.476     0.741 /   2.228  0.5596  1.3466  0.3758  strict:ok
+   Final N (native)                0.868 /   2.707     0.773 /   2.532  0.5835  1.2912  0.4055  strict:ok
+   Final M (scale-matched)         0.856 /   2.658     0.758 /   2.480  0.5724  1.2125  0.3870  strict:ok
+   XGBoost M                       0.923 /   2.780     0.830 /   2.663  0.6270  1.6744  0.4747 
+   ranking by strict MAE: Jobs + residents < Jobs-proportional < All-POI-count proportional < Chi et al. < Food-count proportional < Final M (scale-matched) < Final N (native) < XGBoost M < Uniform
+   ranking by oracle MAE: Jobs + residents < Jobs-proportional < All-POI-count proportional < Chi et al. < Food-count proportional < Final M (scale-matched) < Final N (native) < XGBoost M < Uniform
+   ranking by TV:         Jobs + residents < Jobs-proportional < All-POI-count proportional < Chi et al. < Food-count proportional < Final M (scale-matched) < Final N (native) < XGBoost M < Uniform
+   A3 Chi: Spearman(mean Chi share, food-count share) = +1.000; mean coefficient of variation of Chi shares over slots = 0.030
+
+===== sf_zcta (26 regions, 17518 slots) =====
+   allocator                      strict MAE / RMSE   oracle MAE / RMSE      TV      KL     sTV  A1
+   Uniform                         3.347 /   5.025     3.388 /   4.797  0.4528  0.6301  0.4022  strict:ok
+   Jobs-proportional               2.638 /   4.424     2.680 /   4.515  0.3582  0.4395  0.2930  strict:ok
+   Jobs + residents                2.487 /   4.049     2.410 /   3.724  0.3221  0.3681  0.2211  strict:ok
+   Food-count proportional         2.382 /   3.929     2.211 /   3.420  0.2955  0.3115  0.2000 
+   All-POI-count proportional      2.963 /   4.633     2.896 /   4.322  0.3871  0.4835  0.3174 
+   Chi et al.                      2.382 /   3.929     2.211 /   3.420  0.2955  0.3115  0.2000  strict:ok
+   Final N (native)                3.589 /   6.763     3.692 /   7.183  0.4934  0.9439  0.4374  strict:ok
+   Final M (scale-matched)         3.443 /   6.262     3.558 /   6.763  0.4755  0.9866  0.4033  strict:ok
+   XGBoost M                       3.113 /   5.199     3.254 /   5.563  0.4349  0.9250  0.4032 
+   ranking by strict MAE: Food-count proportional < Chi et al. < Jobs + residents < Jobs-proportional < All-POI-count proportional < XGBoost M < Uniform < Final M (scale-matched) < Final N (native)
+   ranking by oracle MAE: Food-count proportional < Chi et al. < Jobs + residents < Jobs-proportional < All-POI-count proportional < XGBoost M < Uniform < Final M (scale-matched) < Final N (native)
+   ranking by TV:         Food-count proportional < Chi et al. < Jobs + residents < Jobs-proportional < All-POI-count proportional < XGBoost M < Uniform < Final M (scale-matched) < Final N (native)
+   A3 Chi: Spearman(mean Chi share, food-count share) = +1.000; mean coefficient of variation of Chi shares over slots = 0.000
+
+===== dc_cluster (44 regions, 17520 slots, hourly scoring) =====
+   allocator                      strict MAE / RMSE   oracle MAE / RMSE      TV      KL     sTV  A1
+   Uniform                         3.529 /   6.850     3.169 /   6.521  0.5110  0.8659  0.4438  strict:ok
+   Jobs-proportional               3.006 /   7.180     2.373 /   5.675  0.3827  0.5411  0.2910  strict:ok
+   Jobs + residents                2.637 /   6.001     1.991 /   4.527  0.3211  0.3720  0.1843  strict:ok
+   Food-count proportional         2.919 /   6.186     2.311 /   4.965  0.3727  0.5609  0.2867 
+   All-POI-count proportional      2.786 /   5.833     2.219 /   4.736  0.3578  0.4420  0.2220 
+   Chi et al.                      2.919 /   6.186     2.311 /   4.965  0.3727  0.5608  0.2867  strict:ok
+   Final N (native)                3.325 /   8.469     2.885 /   7.991  0.4653  0.7501  0.3930  strict:ok
+   Final M (scale-matched)         3.181 /   7.998     2.707 /   7.135  0.4366  0.6762  0.3654  strict:ok
+   XGBoost M                       4.162 /  11.619     3.791 /  11.127  0.6113  1.4833  0.5758 
+   ranking by strict MAE: Jobs + residents < All-POI-count proportional < Chi et al. < Food-count proportional < Jobs-proportional < Final M (scale-matched) < Final N (native) < Uniform < XGBoost M
+   ranking by oracle MAE: Jobs + residents < All-POI-count proportional < Food-count proportional < Chi et al. < Jobs-proportional < Final M (scale-matched) < Final N (native) < Uniform < XGBoost M
+   ranking by TV:         Jobs + residents < All-POI-count proportional < Food-count proportional < Chi et al. < Jobs-proportional < Final M (scale-matched) < Final N (native) < Uniform < XGBoost M
+   A3 Chi: Spearman(mean Chi share, food-count share) = +1.000; mean coefficient of variation of Chi shares over slots = 0.001
+
+===== austin (684 regions, 11904 slots) =====
+   allocator                      strict MAE / RMSE   oracle MAE / RMSE      TV      KL     sTV  A1
+   Uniform                         0.126 /   1.104     0.198 /   1.091  0.8958  2.9287  0.6878  strict:ok oracle:ok
+   Jobs-proportional               0.121 /   1.097     0.157 /   0.909  0.7111  1.8355  0.4651  strict:ok oracle:ok
+   Jobs + residents                0.123 /   1.099     0.166 /   0.957  0.7514  1.8963  0.4927  strict:ok oracle:ok
+   Food-count proportional         0.121 /   1.098     0.153 /   0.942  0.6905  1.7346  0.4364 
+   All-POI-count proportional      0.123 /   1.101     0.171 /   1.013  0.7724  1.8928  0.5056 
+   Chi et al.                      0.121 /   1.098     0.153 /   0.942  0.6905  1.7346  0.4364  strict:ok oracle:ok
+   Final N (native)                0.122 /   1.098     0.157 /   0.953  0.7108  1.6706  0.4289  strict:ok oracle:ok
+   Final M (scale-matched)         0.121 /   1.096     0.152 /   0.924  0.6866  1.5969  0.3945  strict:ok oracle:ok
+   XGBoost M                       0.120 /   1.095     0.148 /   0.920  0.6695  2.0465  0.4590 
+   ranking by strict MAE: XGBoost M < Final M (scale-matched) < Food-count proportional < Chi et al. < Jobs-proportional < Final N (native) < Jobs + residents < All-POI-count proportional < Uniform
+   ranking by oracle MAE: XGBoost M < Final M (scale-matched) < Food-count proportional < Chi et al. < Final N (native) < Jobs-proportional < Jobs + residents < All-POI-count proportional < Uniform
+   ranking by TV:         XGBoost M < Final M (scale-matched) < Food-count proportional < Chi et al. < Final N (native) < Jobs-proportional < Jobs + residents < All-POI-count proportional < Uniform
+   A3 Chi: Spearman(mean Chi share, food-count share) = +1.000; mean coefficient of variation of Chi shares over slots = 0.022
+
+===== AUDIT RESULT =====
+A1 reproduction: PASS (all archived values reproduced within 0.01)
+A2 same totals: PASS (one total vector per target, asserted)

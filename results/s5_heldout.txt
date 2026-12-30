@@ -1,0 +1,65 @@
+S5 HELD-OUT PARTITION TEST, Austin (PROTOCOL_V21 + Amendment 1). Chosen candidate (S4): HYB. Components: food, retail, office, transit, education, health, leisure, civic, jobs, residents, rail, area
+TV = demand-weighted share error per slot; strict = fully strict MAE / RMSE with Austin's archived slot totals.
+
+===== cells (seen, reference): 684 zones
+   xgb_N DIRECT         TV 0.6155   strict MAE / RMSE 0.1176 / 1.0918
+   xgb_N FTS            TV 0.6155   strict MAE / RMSE 0.1176 / 1.0918
+   HYB                  TV 0.6849   strict MAE / RMSE 0.1211 / 1.0968
+   neural M FTS         TV 0.6866   strict MAE / RMSE 0.1209 / 1.0964
+   food (= Chi class)   TV 0.6905   strict MAE / RMSE 0.1213 / 1.0976
+   chi FTS              TV 0.6905   strict MAE / RMSE 0.1213 / 1.0976
+   MAR                  TV 0.6910   strict MAE / RMSE 0.1213 / 1.0972
+   MCI                  TV 0.6919   strict MAE / RMSE 0.1214 / 1.0971
+   neural N FTS         TV 0.7108   strict MAE / RMSE 0.1216 / 1.0977
+   jobs_res             TV 0.7514   strict MAE / RMSE 0.1226 / 1.0990
+   HYB vs neural M FTS: TV +0.2% lower (95% block-bootstrap interval -0.3% to +0.6%)
+   HYB vs food (= Chi class): TV +0.8% lower (95% block-bootstrap interval +0.3% to +1.4%)
+   HYB vs MCI: TV +1.0% lower (95% block-bootstrap interval +0.6% to +1.6%)
+===== merged 2x2: 241 zones
+   xgb_N FTS            TV 0.4356   strict MAE / RMSE 0.3178 / 2.6398
+   xgb_N DIRECT         TV 0.4980   strict MAE / RMSE 0.3230 / 2.6530
+   neural M FTS         TV 0.5081   strict MAE / RMSE 0.3288 / 2.6580
+   HYB                  TV 0.5220   strict MAE / RMSE 0.3298 / 2.6608
+   neural N FTS         TV 0.5396   strict MAE / RMSE 0.3313 / 2.6623
+   MAR                  TV 0.5472   strict MAE / RMSE 0.3309 / 2.6638
+   food (= Chi class)   TV 0.5480   strict MAE / RMSE 0.3306 / 2.6655
+   chi FTS              TV 0.5480   strict MAE / RMSE 0.3306 / 2.6655
+   MCI                  TV 0.5482   strict MAE / RMSE 0.3309 / 2.6635
+   jobs_res             TV 0.6107   strict MAE / RMSE 0.3357 / 2.6697
+   HYB vs neural M FTS: TV -2.8% lower (95% block-bootstrap interval -3.6% to -2.1%)
+   HYB vs food (= Chi class): TV +4.7% lower (95% block-bootstrap interval +4.1% to +5.5%)
+   HYB vs MCI: TV +4.8% lower (95% block-bootstrap interval +4.1% to +5.5%)
+   success at this zoning (beats neural final M and the best fixed rule): False
+===== merged 3x3: 136 zones
+   xgb_N FTS            TV 0.3694   strict MAE / RMSE 0.5503 / 4.0053
+   neural M FTS         TV 0.4394   strict MAE / RMSE 0.5679 / 4.0376
+   HYB                  TV 0.4524   strict MAE / RMSE 0.5694 / 4.0404
+   neural N FTS         TV 0.4743   strict MAE / RMSE 0.5726 / 4.0451
+   MAR                  TV 0.4781   strict MAE / RMSE 0.5709 / 4.0434
+   food (= Chi class)   TV 0.4785   strict MAE / RMSE 0.5709 / 4.0417
+   chi FTS              TV 0.4785   strict MAE / RMSE 0.5709 / 4.0417
+   MCI                  TV 0.4787   strict MAE / RMSE 0.5709 / 4.0438
+   xgb_N DIRECT         TV 0.4976   strict MAE / RMSE 0.5636 / 4.0316
+   jobs_res             TV 0.5384   strict MAE / RMSE 0.5786 / 4.0574
+   HYB vs neural M FTS: TV -3.0% lower (95% block-bootstrap interval -4.0% to -2.1%)
+   HYB vs food (= Chi class): TV +5.5% lower (95% block-bootstrap interval +4.7% to +6.3%)
+   HYB vs MCI: TV +5.5% lower (95% block-bootstrap interval +4.8% to +6.3%)
+   success at this zoning (beats neural final M and the best fixed rule): False
+===== merged 4x4: 85 zones
+   xgb_N FTS            TV 0.3072   strict MAE / RMSE 0.8643 / 5.9494
+   neural M FTS         TV 0.3932   strict MAE / RMSE 0.8904 / 5.9997
+   HYB                  TV 0.4125   strict MAE / RMSE 0.8930 / 6.0058
+   neural N FTS         TV 0.4258   strict MAE / RMSE 0.8973 / 6.0093
+   xgb_N DIRECT         TV 0.4352   strict MAE / RMSE 0.8899 / 5.9964
+   food (= Chi class)   TV 0.4402   strict MAE / RMSE 0.8967 / 6.0148
+   chi FTS              TV 0.4402   strict MAE / RMSE 0.8967 / 6.0148
+   MAR                  TV 0.4427   strict MAE / RMSE 0.8957 / 6.0123
+   MCI                  TV 0.4443   strict MAE / RMSE 0.8955 / 6.0118
+   jobs_res             TV 0.5110   strict MAE / RMSE 0.9060 / 6.0280
+   HYB vs neural M FTS: TV -4.9% lower (95% block-bootstrap interval -6.3% to -3.9%)
+   HYB vs food (= Chi class): TV +6.3% lower (95% block-bootstrap interval +5.5% to +7.2%)
+   HYB vs MCI: TV +7.1% lower (95% block-bootstrap interval +6.4% to +8.1%)
+   success at this zoning (beats neural final M and the best fixed rule): False
+
+S5 READING (fixed rule: success at >= 2 of 3 merged zonings): 0/3 -> FAIL
+Austin is a held-out partition test of an already examined city, not independent external validation (Amendment 1, item 8).
